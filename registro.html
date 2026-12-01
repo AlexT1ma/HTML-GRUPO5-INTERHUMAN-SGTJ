@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Crea una cuenta para el portal de clientes de SGTJ.">
+  <title>Crear cuenta | SGTJ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="auth-page">
+  <main class="auth-shell auth-shell-register">
+    <section class="auth-brand-panel" aria-label="Servicios Generales Transportes Juárez">
+      <a class="brand brand-light" href="index.html" aria-label="SGTJ, inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">SGTJ <small>S.R.L.</small></span>
+      </a>
+      <img class="auth-mobile-logo" src="assets/logo-sgtj.png" alt="Servicios Generales Transportes Juárez S.R.L. Soluciones integrales para minería, construcción e industria">
+      <div class="auth-brand-copy">
+        <span class="brand-accent" aria-hidden="true"></span>
+        <h1 class="display-2 fw-bold">SGTJ</h1>
+        <p class="fs-4">S.R.L.</p>
+        <p class="auth-tagline">Soluciones integrales para minería, construcción e industria.</p>
+      </div>
+      <div class="auth-progress" aria-label="Paso 2 de 5">
+        <span class="active"></span><span class="active"></span><span></span><span></span><span></span>
+      </div>
+    </section>
+
+    <section class="auth-content">
+      <div class="auth-card auth-card-register card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="auth-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></div>
+          <h2 class="h1 fw-bold mb-2">Crear cuenta</h2>
+          <p class="text-secondary mb-4">Completa tus datos para registrarte como cliente.</p>
+          <form data-register-form novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="register-name" class="form-label fw-semibold">Nombre de usuario</label>
+                <input class="form-control form-control-lg" id="register-name" name="name" autocomplete="name" placeholder="Ej. Juan Pérez" required>
+                <div class="invalid-feedback">Ingresa tu nombre.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="register-document" class="form-label fw-semibold">DNI/RUC</label>
+                <input class="form-control form-control-lg" id="register-document" name="document" autocomplete="off" inputmode="numeric" placeholder="Ej. 1234567891" required>
+                <div class="invalid-feedback">Ingresa tu DNI o RUC.</div>
+              </div>
+              <div class="col-12">
+                <label for="register-email" class="form-label fw-semibold">Correo electrónico</label>
+                <input class="form-control form-control-lg" id="register-email" name="email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+                <div class="invalid-feedback">Ingresa un correo válido.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="register-phone" class="form-label fw-semibold">Teléfono</label>
+                <input class="form-control form-control-lg" id="register-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ej. 987654321" required>
+                <div class="invalid-feedback">Ingresa tu teléfono.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="register-address" class="form-label fw-semibold">Dirección <span class="fw-normal text-secondary">(opcional)</span></label>
+                <input class="form-control form-control-lg" id="register-address" name="address" autocomplete="street-address" placeholder="Calle y número">
+              </div>
+              <div class="col-md-6">
+                <label for="register-password" class="form-label fw-semibold">Crear contraseña</label>
+                <div class="input-group input-group-lg">
+                  <input class="form-control" id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
+                  <button class="btn btn-outline-secondary password-toggle" type="button" data-toggle-password="register-password" aria-pressed="false">Mostrar</button>
+                </div>
+                <div class="invalid-feedback">Usa al menos 8 caracteres.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="register-confirm" class="form-label fw-semibold">Confirmar contraseña</label>
+                <input class="form-control form-control-lg" id="register-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repite tu contraseña" required>
+                <div class="invalid-feedback">Las contraseñas deben coincidir.</div>
+              </div>
+            </div>
+            <div class="alert d-none mt-3 mb-0" data-register-feedback role="status" aria-live="polite"></div>
+            <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">Registrar <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+            <p class="prototype-note mt-3 mb-0">Prototipo visual: los datos no se envían ni se guardan en un servidor.</p>
+          </form>
+          <p class="text-center mt-4 mb-0">¿Ya tienes una cuenta? <a class="link-emphasis fw-semibold" href="index.html">Iniciar sesión</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

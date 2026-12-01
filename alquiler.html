@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Selecciona maquinaria para solicitar un alquiler a SGTJ.">
+  <title>Seleccionar equipo | SGTJ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body class="portal-page">
+  <div class="portal-layout">
+    <aside class="customer-sidebar offcanvas offcanvas-start" tabindex="-1" id="customerNav" aria-labelledby="customerNavLabel">
+      <div class="offcanvas-header d-lg-none">
+        <h2 class="offcanvas-title h5" id="customerNavLabel">Menú</h2>
+        <button class="btn-close" type="button" data-bs-dismiss="offcanvas" data-bs-target="#customerNav" aria-label="Cerrar menú"></button>
+      </div>
+      <div class="offcanvas-body">
+        <a class="brand brand-light sidebar-brand" href="inicio.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">SGTJ <small>S.R.L.</small></span></a>
+        <p class="sidebar-heading">Menú</p>
+        <nav class="nav flex-column" aria-label="Navegación principal">
+          <a class="nav-link" href="inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i> Inicio</a>
+          <a class="nav-link active" href="alquiler.html" aria-current="page"><i class="bi bi-currency-dollar" aria-hidden="true"></i> Tarifas</a>
+          <a class="nav-link" href="servicios.html#atencion"><i class="bi bi-person" aria-hidden="true"></i> Atención al cliente</a>
+          <a class="nav-link" href="servicios.html#contacto"><i class="bi bi-envelope" aria-hidden="true"></i> Contáctanos</a>
+          <a class="nav-link" href="servicios.html#soporte"><i class="bi bi-info-circle" aria-hidden="true"></i> Soporte</a>
+        </nav>
+        <a class="sidebar-signout" href="index.html"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <header class="portal-topbar">
+        <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#customerNav" aria-controls="customerNav" aria-label="Abrir menú"><i class="bi bi-list fs-5" aria-hidden="true"></i></button>
+        <a class="back-link" href="inicio.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> Atrás</a>
+        <span class="portal-topbar-label d-none d-sm-inline">03 — Seleccionar equipo</span>
+        <a class="profile-link" href="servicios.html#perfil" aria-label="Mi perfil"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Mi perfil</span></a>
+      </header>
+
+      <section class="portal-content container-fluid">
+        <div class="page-heading d-flex flex-column flex-xl-row align-items-xl-end justify-content-between gap-3">
+          <div>
+            <p class="eyebrow mb-2">Solicitud de alquiler</p>
+            <h1 class="h2 fw-bold mb-1"><span class="d-none d-lg-inline">Seleccionar equipo</span><span class="d-lg-none">Nuevo alquiler</span></h1>
+            <p class="text-secondary mb-0">Busca y selecciona maquinaria disponible para tu operación.</p>
+          </div>
+          <div class="input-group search-control d-none d-xl-flex">
+            <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <input class="form-control" type="search" placeholder="Buscar por código o placa..." aria-label="Buscar maquinaria" data-equipment-search>
+            <span class="input-group-text"><i class="bi bi-mic" aria-hidden="true"></i></span>
+          </div>
+        </div>
+
+        <form data-booking-form novalidate>
+          <div class="row g-4 booking-layout">
+            <div class="col-12 col-xl-6 d-none d-lg-block">
+              <div class="section-title-row">
+                <h2 class="h5 fw-bold mb-0"><i class="bi bi-truck me-2 text-primary" aria-hidden="true"></i>Vehículos</h2>
+                <span class="badge rounded-pill text-bg-light border">2 unidades</span>
+              </div>
+
+              <div class="vehicle-list">
+                <label class="vehicle-card selected" data-vehicle-card>
+                  <input class="form-check-input vehicle-radio" type="radio" name="equipment" value="Excavadora CAT 320" data-plate="MBC-770" data-rate="750" checked required>
+                  <span class="vehicle-thumb vehicle-thumb-excavator" aria-hidden="true"><i class="bi bi-truck-front"></i></span>
+                  <span class="vehicle-copy">
+                    <span class="vehicle-name">Excavadora CAT 320</span>
+                    <span class="vehicle-detail">Placa: <strong>MBC-770</strong></span>
+                    <span class="vehicle-selection"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Seleccionado para registro</span>
+                  </span>
+                  <span class="status-badge status-available"><span class="status-dot"></span>Disponible</span>
+                </label>
+
+                <label class="vehicle-card vehicle-unavailable" data-vehicle-card>
+                  <input class="form-check-input vehicle-radio" type="radio" name="equipment" value="Volquete VOLVO 15 m³" data-plate="ABC-123" data-rate="750" disabled>
+                  <span class="vehicle-thumb vehicle-thumb-truck" aria-hidden="true"><i class="bi bi-truck"></i></span>
+                  <span class="vehicle-copy">
+                    <span class="vehicle-name">Volquete VOLVO 15 m³</span>
+                    <span class="vehicle-detail">Placa: <strong>ABC-123</strong></span>
+                    <span class="vehicle-selection text-secondary"><i class="bi bi-lock" aria-hidden="true"></i> No disponible temporalmente</span>
+                  </span>
+                  <span class="status-badge status-maintenance"><span class="status-dot"></span>Mantenimiento</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="col-12 col-xl-6">
+              <section class="details-card card">
+                <div class="card-body">
+                  <h2 class="h5 fw-bold mb-4"><i class="bi bi-clipboard2-check me-2 text-primary" aria-hidden="true"></i><span class="d-none d-lg-inline">Detalles de selección</span><span class="d-lg-none">Nuevo alquiler</span></h2>
+
+                  <div class="d-lg-none mb-3">
+                    <label class="form-label fw-semibold" for="mobile-equipment">Seleccionar maquinaria <span class="text-danger">*</span></label>
+                    <select class="form-select form-select-lg" id="mobile-equipment" data-mobile-equipment required>
+                      <option value="Excavadora CAT 320" data-plate="MBC-770" data-rate="750">Excavadora CAT 320 — MBC-770</option>
+                      <option value="Volquete VOLVO 15 m³" data-plate="ABC-123" data-rate="750" disabled>Volquete VOLVO 15 m³ — En mantenimiento</option>
+                    </select>
+                  </div>
+
+                  <div class="selected-equipment d-none d-lg-flex mb-3" data-selected-equipment>
+                    <i class="bi bi-truck-front me-3" aria-hidden="true"></i>
+                    <span><strong>Excavadora CAT 320</strong><small>Placa: MBC-770</small></span>
+                    <span class="status-badge status-available ms-auto">Disponible</span>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="rental-date">Fecha de alquiler <span class="text-danger">*</span></label>
+                    <input class="form-control form-control-lg" id="rental-date" name="date" type="date" data-rental-date required>
+                    <div class="invalid-feedback">Selecciona la fecha del alquiler.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold" for="rental-notes">Observaciones</label>
+                    <textarea class="form-control" id="rental-notes" name="notes" rows="4" placeholder="Agrega comentarios relevantes del equipo o de tu operación..."></textarea>
+                  </div>
+                  <div class="alert alert-info py-2 mb-0"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>La disponibilidad y la tarifa deben ser confirmadas por SGTJ.</div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a class="btn btn-outline-secondary" href="inicio.html"><i class="bi bi-x-lg me-2" aria-hidden="true"></i>Cancelar y volver</a>
+            <button class="btn btn-primary" type="submit">Guardar y continuar <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+          </div>
+        </form>
+        <p class="prototype-note mt-3 mb-0">Prototipo de interfaz: la selección no reserva una unidad ni confirma su disponibilidad real.</p>
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
