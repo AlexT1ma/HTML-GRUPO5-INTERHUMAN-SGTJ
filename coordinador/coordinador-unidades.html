@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulta la disponibilidad de maquinaria de SGTJ.">
+  <title>Unidades | Coordinación SGTJ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body class="coordinator-page">
+  <div class="coordinator-layout">
+    <aside class="coordinator-sidebar">
+      <a class="brand brand-light coordinator-brand" href="coordinador-inicio.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">SGTJ <small>S.R.L.</small></span></a>
+      <p class="coordinator-sidebar-label">Coordinación</p>
+      <nav class="nav flex-column coordinator-sidebar-nav" aria-label="Coordinación">
+        <a class="nav-link" href="coordinador-inicio.html"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a><a class="nav-link" href="coordinador-inicio.html#ordenes-clientes"><i class="bi bi-receipt" aria-hidden="true"></i> Órdenes de cliente</a><a class="nav-link active" href="coordinador-unidades.html" aria-current="page"><i class="bi bi-truck" aria-hidden="true"></i> Flota / Parqueadero</a><a class="nav-link" href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i> Asignar despacho</a><a class="nav-link" href="coordinador-asignar-despacho.html#operador"><i class="bi bi-person-badge" aria-hidden="true"></i> Operadores</a><a class="nav-link" href="coordinador-asignar-despacho.html#proyecto"><i class="bi bi-building" aria-hidden="true"></i> Proyectos</a><a class="nav-link" href="coordinador-notificaciones.html#reporte"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes</a><a class="nav-link" href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i> Notificaciones</a>
+      </nav>
+      <div class="coordinator-sidebar-account"><span class="coordinator-avatar" aria-hidden="true">C</span><span><strong>Coordinador</strong><small>Operaciones</small></span><a class="coordinator-signout" href="coordinador-login.html" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a></div>
+    </aside>
+    <main class="coordinator-main">
+      <header class="coordinator-topbar"><div><span class="coordinator-topbar-brand">SGTJ</span><span class="coordinator-topbar-divider">/</span><span>Flota / Parqueadero</span></div><a class="coordinator-profile-link" href="coordinador-notificaciones.html" aria-label="Notificaciones"><i class="bi bi-bell" aria-hidden="true"></i><span>Coordinador</span></a></header>
+      <section class="coordinator-content container-fluid">
+        <div class="coordinator-page-heading"><p class="eyebrow mb-2">Flota / Parqueadero</p><h1 class="h2 fw-bold mb-1">Lista de unidades</h1><p class="text-secondary mb-0">Consulta disponibilidad de maquinaria.</p></div>
+        <div class="coordinator-toolbar">
+          <label class="input-group coordinator-search"><span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span><input class="form-control" type="search" placeholder="Buscar unidad..." aria-label="Buscar unidad" data-coordinator-unit-search></label>
+          <a class="btn btn-primary" href="coordinador-asignar-despacho.html"><i class="bi bi-send me-1" aria-hidden="true"></i> Asignar despacho</a>
+        </div>
+        <div class="table-responsive coordinator-table-wrap d-none d-lg-block">
+          <table class="table align-middle mb-0 coordinator-unit-table"><caption class="visually-hidden">Disponibilidad de unidades</caption><thead><tr><th scope="col">Código</th><th scope="col">Unidad</th><th scope="col">Tipo</th><th scope="col">Modelo</th><th scope="col">Estado</th><th scope="col"><span class="visually-hidden">Detalle</span></th></tr></thead><tbody>
+            <tr data-coordinator-unit><th scope="row">EX-001</th><td>Excavadora</td><td>Excavadora</td><td>320D</td><td><span class="coordinator-status coordinator-status-available">Disponible</span></td><td><a class="btn btn-sm btn-outline-primary" href="coordinador-unidad-detalle.html?unidad=EX-001">Ver detalle</a></td></tr>
+            <tr data-coordinator-unit><th scope="row">CA-003</th><td>Cargador</td><td>Cargador</td><td>CAT 950</td><td><span class="coordinator-status coordinator-status-available">Disponible</span></td><td><a class="btn btn-sm btn-outline-primary" href="coordinador-unidad-detalle.html?unidad=CA-003">Ver detalle</a></td></tr>
+            <tr data-coordinator-unit><th scope="row">RO-005</th><td>Rodillo</td><td>Rodillo</td><td>Dynapac</td><td><span class="coordinator-status coordinator-status-reserved">Reservado</span></td><td><a class="btn btn-sm btn-outline-primary" href="coordinador-unidad-detalle.html?unidad=RO-005">Ver detalle</a></td></tr>
+            <tr data-coordinator-unit><th scope="row">VO-006</th><td>Volquete</td><td>Volquete</td><td>Volvo</td><td><span class="coordinator-status coordinator-status-transit">En tránsito</span></td><td><a class="btn btn-sm btn-outline-primary" href="coordinador-unidad-detalle.html?unidad=VO-006">Ver detalle</a></td></tr>
+            <tr data-coordinator-unit><th scope="row">MO-004</th><td>Motoniveladora</td><td>Motoniveladora</td><td>CAT 140K</td><td><span class="coordinator-status coordinator-status-maintenance">Mantenimiento</span></td><td><a class="btn btn-sm btn-outline-primary" href="coordinador-unidad-detalle.html?unidad=MO-004">Ver detalle</a></td></tr>
+          </tbody></table>
+        </div>
+        <div class="coordinator-unit-cards">
+          <article class="card coordinator-unit-list-card" data-coordinator-unit><div class="card-body"><div class="coordinator-unit-list-heading"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><div><span class="coordinator-unit-code">EX-001</span><h2>Excavadora</h2></div><span class="coordinator-status coordinator-status-available">Disponible</span></div><div class="coordinator-unit-list-detail"><span>Modelo <strong>320D</strong></span><span>Tipo <strong>Excavadora</strong></span></div><a class="btn btn-outline-primary w-100 mt-3" href="coordinador-unidad-detalle.html?unidad=EX-001">Ver unidad</a></div></article>
+          <article class="card coordinator-unit-list-card" data-coordinator-unit><div class="card-body"><div class="coordinator-unit-list-heading"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><div><span class="coordinator-unit-code">CA-003</span><h2>Cargador</h2></div><span class="coordinator-status coordinator-status-available">Disponible</span></div><div class="coordinator-unit-list-detail"><span>Modelo <strong>CAT 950</strong></span><span>Tipo <strong>Cargador</strong></span></div><a class="btn btn-outline-primary w-100 mt-3" href="coordinador-unidad-detalle.html?unidad=CA-003">Ver unidad</a></div></article>
+          <article class="card coordinator-unit-list-card" data-coordinator-unit><div class="card-body"><div class="coordinator-unit-list-heading"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><div><span class="coordinator-unit-code">RO-005</span><h2>Rodillo</h2></div><span class="coordinator-status coordinator-status-reserved">Reservado</span></div><div class="coordinator-unit-list-detail"><span>Modelo <strong>Dynapac</strong></span><span>Tipo <strong>Rodillo</strong></span></div><a class="btn btn-outline-primary w-100 mt-3" href="coordinador-unidad-detalle.html?unidad=RO-005">Ver unidad</a></div></article>
+          <article class="card coordinator-unit-list-card" data-coordinator-unit><div class="card-body"><div class="coordinator-unit-list-heading"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><div><span class="coordinator-unit-code">VO-006</span><h2>Volquete</h2></div><span class="coordinator-status coordinator-status-transit">En tránsito</span></div><div class="coordinator-unit-list-detail"><span>Modelo <strong>Volvo</strong></span><span>Tipo <strong>Volquete</strong></span></div><a class="btn btn-outline-primary w-100 mt-3" href="coordinador-unidad-detalle.html?unidad=VO-006">Ver unidad</a></div></article>
+          <article class="card coordinator-unit-list-card" data-coordinator-unit><div class="card-body"><div class="coordinator-unit-list-heading"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><div><span class="coordinator-unit-code">MO-004</span><h2>Motoniveladora</h2></div><span class="coordinator-status coordinator-status-maintenance">Mantenimiento</span></div><div class="coordinator-unit-list-detail"><span>Modelo <strong>CAT 140K</strong></span><span>Tipo <strong>Motoniveladora</strong></span></div><a class="btn btn-outline-primary w-100 mt-3" href="coordinador-unidad-detalle.html?unidad=MO-004">Ver unidad</a></div></article>
+        </div>
+        <p class="alert alert-light border mt-3 d-none" data-coordinator-unit-empty role="status">No se encontraron unidades con ese criterio.</p>
+        <p class="prototype-note mt-4 mb-0">Prototipo visual: disponibilidad ilustrativa; no se consulta el estado real de la flota.</p>
+      </section>
+    </main>
+    <nav class="coordinator-mobile-nav" aria-label="Navegación principal"><a href="coordinador-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a class="active" href="coordinador-unidades.html" aria-current="page"><i class="bi bi-truck" aria-hidden="true"></i><span>Unidades</span></a><a href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i><span>Asignar</span></a><a href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i><span>Avisos</span></a></nav>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../js/app.js" defer></script>
+</body>
+</html>
