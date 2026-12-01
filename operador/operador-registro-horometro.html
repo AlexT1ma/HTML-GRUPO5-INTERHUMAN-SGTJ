@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Registra la lectura del horómetro o reporta una falla de maquinaria.">
+  <title>Nuevo registro | Operador SGTJ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+</head>
+<body class="operator-page">
+  <header class="operator-topbar">
+    <a class="operator-brand" href="operador-inicio.html"><span class="operator-brand-mark" aria-hidden="true"></span><span>SGTJ <small>S.R.L.</small></span></a>
+    <div class="operator-topbar-actions"><span class="operator-topbar-label"><i class="bi bi-person-circle me-2" aria-hidden="true"></i><span data-operator-name>Carlos</span></span><a class="btn btn-sm btn-outline-secondary" href="operador-login.html"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Cerrar sesión</span></a></div>
+  </header>
+  <main class="operator-content container" data-operator-registration-page>
+    <div class="operator-back-row"><a href="operador-seleccionar-equipo.html?accion=horometro" class="operator-back-link" data-operator-registration-back><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Volver a selección de equipo</a></div>
+    <section class="operator-page-heading">
+      <p class="eyebrow mb-2" data-operator-registration-eyebrow>Registrar horómetro</p>
+      <h1 class="h2 fw-bold mb-2" data-operator-registration-title>Nuevo registro</h1>
+      <p class="text-secondary mb-0" data-operator-registration-description>Ingresa la lectura actual del equipo asignado.</p>
+    </section>
+    <div class="alert alert-warning d-none" data-operator-registration-missing role="alert"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>No hay una unidad seleccionada. <a class="alert-link" href="operador-seleccionar-equipo.html?accion=horometro">Selecciona un equipo disponible</a>.</div>
+    <section class="card operator-panel operator-form-panel d-none" data-operator-registration-card aria-labelledby="operator-registration-heading">
+      <div class="card-body p-3 p-md-4">
+        <div class="operator-selected-unit">
+          <span class="operator-equipment-glyph" aria-hidden="true"><i class="bi bi-truck-front"></i></span>
+          <span><span class="operator-equipment-copy-label">Equipo asignado</span><strong data-operator-registration-equipment>Excavadora CAT 320</strong><small>Placa <span data-operator-registration-plate>MBC-770</span></small></span>
+          <span class="operator-equipment-state operator-equipment-state-available"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Disponible</span>
+        </div>
+        <h2 class="h5 fw-bold mt-4 mb-1" id="operator-registration-heading" data-operator-form-heading>Lectura del horómetro</h2>
+        <p class="text-secondary small mb-3">Verifica los valores antes de guardar.</p>
+        <div class="operator-reading-reference" data-operator-reading-reference><span>Lectura anterior</span><strong><span data-operator-previous-reading>1,245.5</span> hrs</strong></div>
+        <form data-operator-registration-form novalidate>
+          <div class="mb-3" data-operator-reading-field>
+            <label for="operator-current-reading" class="form-label fw-semibold">Lectura actual <span class="text-danger" aria-hidden="true">*</span></label>
+            <div class="input-group input-group-lg"><input class="form-control" id="operator-current-reading" name="reading" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ingresar horas..." required><span class="input-group-text">hrs</span></div>
+            <div class="invalid-feedback">Ingresa una lectura mayor que la lectura anterior.</div>
+          </div>
+          <div class="mb-3">
+            <label for="operator-observations" class="form-label fw-semibold" data-operator-observations-label>Observaciones <span class="text-secondary fw-normal">(opcional)</span></label>
+            <textarea class="form-control" id="operator-observations" name="observations" rows="3" placeholder="Escribir o dictar..." data-operator-observations></textarea>
+            <div class="invalid-feedback">Describe brevemente la falla observada.</div>
+          </div>
+          <div class="alert alert-danger d-none mb-3" data-operator-registration-error role="alert"></div>
+          <div class="alert alert-warning d-none mb-3" data-operator-registration-warning role="alert"></div>
+          <div class="operator-form-actions">
+            <a class="btn btn-outline-secondary" href="operador-seleccionar-equipo.html?accion=horometro" data-operator-registration-cancel>Cancelar y volver</a>
+            <button class="btn btn-primary" type="submit" data-operator-registration-submit>Guardar registro <i class="bi bi-check2 ms-1" aria-hidden="true"></i></button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <p class="prototype-note mt-4 mb-0">Prototipo: la fecha y hora se generan al guardar; los registros son temporales y no actualizan un sistema real.</p>
+  </main>
+  <footer class="operator-footer"><span>Comprometidos con la seguridad, la calidad y el cumplimiento en cada proyecto.</span><a href="operador-inicio.html"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Menú principal</a></footer>
+  <nav class="operator-mobile-nav" aria-label="Navegación principal"><a href="operador-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="operador-seleccionar-equipo.html?accion=consulta"><i class="bi bi-truck" aria-hidden="true"></i><span>Unidades</span></a><button type="button" data-operator-records-open><i class="bi bi-journal-text" aria-hidden="true"></i><span>Registros</span></button><button type="button" data-operator-profile-open><i class="bi bi-person" aria-hidden="true"></i><span>Mi perfil</span></button></nav>
+  <div class="modal fade" id="operator-records-modal" tabindex="-1" aria-labelledby="operator-records-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="operator-records-title">Mis registros</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><div class="operator-record-list" data-operator-record-list></div><p class="prototype-note mt-3 mb-0">Los registros de esta sesión son temporales y no se guardan en un servidor.</p></div></div></div>
+  </div>
+  <div class="modal fade" id="operator-profile-modal" tabindex="-1" aria-labelledby="operator-profile-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="operator-profile-title">Mi perfil</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button></div><div class="modal-body"><div class="operator-profile-summary"><span class="operator-profile-avatar" aria-hidden="true">C</span><div><strong data-operator-name>Carlos</strong><span>Operador de maquinaria</span></div></div><p class="text-secondary small mt-3 mb-0">Perfil ilustrativo de este prototipo.</p></div></div></div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../js/app.js" defer></script>
+</body>
+</html>
