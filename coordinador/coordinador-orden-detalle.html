@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulta la solicitud y su asignación.">
+  <title>Detalle de la orden | Coordinación SGTJ</title>
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
+</head>
+<body class="coordinator-page">
+  <div class="coordinator-layout">
+    <aside class="coordinator-sidebar">
+      <a class="brand brand-light coordinator-brand" href="coordinador-inicio.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">SGTJ <small>S.R.L.</small></span></a>
+      <p class="coordinator-sidebar-label">Coordinación</p>
+      <nav class="nav flex-column coordinator-sidebar-nav" aria-label="Coordinación">
+        <a class="nav-link" href="coordinador-inicio.html"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
+        <a class="nav-link active" href="coordinador-ordenes.html" aria-current="location"><i class="bi bi-receipt" aria-hidden="true"></i> Órdenes de cliente</a>
+        <a class="nav-link" href="coordinador-unidades.html"><i class="bi bi-truck" aria-hidden="true"></i> Flota / Parqueadero</a>
+        <a class="nav-link" href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i> Asignar despacho</a>
+        <a class="nav-link" href="coordinador-operadores.html"><i class="bi bi-person-badge" aria-hidden="true"></i> Operadores</a>
+        <a class="nav-link" href="coordinador-proyectos.html"><i class="bi bi-building" aria-hidden="true"></i> Proyectos</a>
+        <a class="nav-link" href="coordinador-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes</a>
+        <a class="nav-link" href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i> Notificaciones</a>
+      </nav>
+      <div class="coordinator-sidebar-account"><span class="coordinator-avatar" aria-hidden="true">C</span><span><strong>Coordinador</strong><small>Operaciones</small></span><a class="coordinator-signout" href="coordinador-login.html" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a></div>
+    </aside>
+    <main class="coordinator-main">
+      <header class="coordinator-topbar"><div><span class="coordinator-topbar-brand">SGTJ</span><span class="coordinator-topbar-divider">/</span><span>Detalle de la orden</span></div><a class="coordinator-profile-link" href="coordinador-notificaciones.html" aria-label="Notificaciones"><i class="bi bi-bell" aria-hidden="true"></i><span>Coordinador</span></a></header>
+      <section class="coordinator-content container-fluid">
+        <p class="alert d-none" data-local-error role="alert"></p>
+        <div class="coordinator-page-heading">
+          <p class="eyebrow mb-2">Órdenes de cliente</p>
+          <h1 class="h2 fw-bold mb-1">Detalle de la orden</h1>
+          <p class="text-secondary mb-0">Consulta la solicitud y su asignación.</p>
+        </div>
+        <a class="btn btn-outline-secondary mb-3" href="coordinador-ordenes.html"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i> Volver a órdenes</a>
+        <section class="card coordinator-panel">
+          <div class="card-body p-3 p-md-4" data-order-detail></div>
+        </section>
+      </section>
+    </main>
+    <nav class="coordinator-mobile-nav" aria-label="Navegación principal"><a href="coordinador-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="coordinador-unidades.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Unidades</span></a><a href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i><span>Asignar</span></a><a href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i><span>Avisos</span></a><div class="dropup coordinator-mobile-more">
+      <button class="btn active" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i><span>Más</span></button>
+      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item active" href="coordinador-ordenes.html" aria-current="location"><i class="bi bi-receipt" aria-hidden="true"></i> Órdenes de cliente</a></li><li><a class="dropdown-item" href="coordinador-operadores.html"><i class="bi bi-person-badge" aria-hidden="true"></i> Operadores</a></li><li><a class="dropdown-item" href="coordinador-proyectos.html"><i class="bi bi-building" aria-hidden="true"></i> Proyectos</a></li><li><a class="dropdown-item" href="coordinador-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes</a></li><li><a class="dropdown-item" href="coordinador-login.html"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</a></li></ul></div></nav>
+  </div>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
+  <script src="../js/app.js" defer></script>
+  <script src="../js/coordinacion.js" defer></script>
+</body>
+</html>

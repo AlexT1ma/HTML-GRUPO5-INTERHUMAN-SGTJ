@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Resultados y exportación del reporte de rendimiento de flota.">
   <title>Detalle del reporte | Administración SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="portal-page admin-page">
   <div class="admin-layout">
@@ -18,41 +19,42 @@
         <a class="nav-link" href="admin-inicio.html"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Panel principal</a>
         <a class="nav-link" href="admin-flota.html"><i class="bi bi-truck" aria-hidden="true"></i> Flota de unidades</a>
         <a class="nav-link" href="admin-registrar-unidad.html"><i class="bi bi-plus-square" aria-hidden="true"></i> Registrar unidad</a>
-        <a class="nav-link active" href="admin-reportes.html" aria-current="page"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes e indicadores</a>
+        <a class="nav-link active" href="admin-reportes.html" aria-current="location"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes e indicadores</a>
         <a class="nav-link" href="admin-usuarios.html"><i class="bi bi-people" aria-hidden="true"></i> Usuarios y permisos</a>
         <a class="nav-link" href="admin-configuracion.html"><i class="bi bi-gear" aria-hidden="true"></i> Configuración</a>
       </nav>
       <div class="admin-sidebar-account"><span class="admin-avatar" aria-hidden="true">A</span><span><strong>Administrador</strong><small>Acceso completo</small></span><a class="admin-signout" href="admin-login.html" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a></div>
     </aside>
     <main class="admin-main">
-      <header class="admin-topbar"><div><a class="admin-breadcrumb" href="admin-reportes.html">Reportes e indicadores</a><span class="admin-topbar-divider">/</span><span>Administración</span></div><a class="admin-profile-link" href="admin-configuracion.html" aria-label="Configuración del administrador"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Administrador</span></a></header>
+      <header class="admin-topbar"><div><a class="admin-breadcrumb" href="admin-reportes.html">Reportes e indicadores</a><span class="admin-topbar-divider">/</span><span>Administración</span></div><a class="admin-profile-link" href="admin-configuracion.html" aria-label="Configuración del administrador"><i class="bi bi-person-circle" aria-hidden="true"></i><span data-admin-profile-name>Administrador</span></a></header>
       <section class="admin-content container-fluid">
-        <div class="admin-page-heading"><p class="eyebrow mb-2">Resultados y exportación</p><h1 class="h2 fw-bold mb-1">Detalle del reporte</h1><p class="text-secondary mb-0">Reporte de rendimiento de flota · Periodo: 01/10/2026 – 21/10/2026</p></div>
-        <div class="row g-3 admin-report-metrics">
-          <div class="col-12 col-md-4"><article class="card admin-report-metric"><div class="card-body"><span>Horas operativas</span><strong>1,284 h</strong></div></article></div>
-          <div class="col-12 col-md-4"><article class="card admin-report-metric"><div class="card-body"><span>Uso promedio</span><strong>76%</strong><small class="text-success"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> Indicador de muestra</small></div></article></div>
-          <div class="col-12 col-md-4"><article class="card admin-report-metric"><div class="card-body"><span>Unidades reportadas</span><strong>18</strong></div></article></div>
+        <p class="alert d-none" data-local-error role="alert"></p>
+        <div class="admin-page-heading" data-admin-report-detail><p class="eyebrow mb-2">Resultados y exportación</p><h1 class="h2 fw-bold mb-1">Detalle del reporte</h1><p class="text-secondary mb-0" data-report-period></p></div>
+        <a class="btn btn-outline-secondary mb-3 d-print-none" href="admin-reportes.html" data-admin-report-back>Volver a reportes</a>
+        <div data-admin-report-content>
+          <div class="admin-report-results d-none" data-report-results></div>
+          <section class="card admin-panel-card mt-4">
+            <div class="card-body">
+              <h2 class="h5 fw-bold">Horas de uso por semana</h2>
+              <div class="d-grid gap-2" data-admin-report-chart></div>
+              <h2 class="h5 fw-bold mt-4">Despachos del periodo</h2>
+              <ul class="list-group" data-admin-report-dispatches></ul>
+              <h2 class="h5 fw-bold mt-4">Reportes de fallas</h2>
+              <ul class="list-group" data-admin-detail-failures></ul>
+              <div class="admin-preview-actions mt-4 d-print-none">
+                <button class="btn btn-primary" type="button" data-admin-print>Imprimir / Guardar PDF</button>
+                <button class="btn btn-outline-primary" type="button" data-admin-csv>Exportar CSV para Excel</button>
+              </div>
+            </div>
+          </section>
         </div>
-        <section class="card admin-panel-card mt-4" aria-labelledby="admin-weekly-usage-title">
-          <div class="card-body">
-            <div class="admin-panel-heading"><div><h2 class="h5 fw-bold mb-1" id="admin-weekly-usage-title">Horas de uso por semana</h2><p class="text-secondary small mb-0">Distribución ilustrativa para el periodo seleccionado</p></div><i class="bi bi-bar-chart-line" aria-hidden="true"></i></div>
-            <div class="admin-chart admin-chart-large" role="img" aria-label="Gráfico ilustrativo de horas de uso en siete semanas">
-              <div class="admin-chart-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-              <div class="admin-chart-labels" aria-hidden="true"><span>Semana 1</span><span>Semana 2</span><span>Semana 3</span><span>Semana 4</span><span>Semana 5</span><span>Semana 6</span><span>Semana 7</span></div>
-            </div>
-            <div class="admin-preview-actions mt-4">
-              <a class="btn btn-outline-secondary" href="admin-reportes.html">Volver a reportes</a>
-              <button class="btn btn-primary" type="button" data-admin-action="export">Exportar PDF</button>
-            </div>
-            <div class="alert d-none mt-3 mb-0" data-admin-action-feedback role="status" aria-live="polite"></div>
-            <p class="prototype-note mt-3 mb-0">Reporte generado con cifras de muestra. La exportación estará disponible al conectar los datos reales.</p>
-          </div>
-        </section>
       </section>
     </main>
-    <nav class="admin-mobile-nav" aria-label="Navegación principal"><a href="admin-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="admin-flota.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Flota</span></a><a class="active" href="admin-reportes.html" aria-current="page"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reportes</span></a><a href="admin-configuracion.html"><i class="bi bi-person" aria-hidden="true"></i><span>Perfil</span></a></nav>
+    <nav class="admin-mobile-nav" aria-label="Navegación principal"><a href="admin-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="admin-flota.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Flota</span></a><a class="active" href="admin-reportes.html" aria-current="location"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reportes</span></a><a href="admin-configuracion.html"><i class="bi bi-person" aria-hidden="true"></i><span>Perfil</span></a></nav>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/administracion.js" defer></script>
 </body>
 </html>

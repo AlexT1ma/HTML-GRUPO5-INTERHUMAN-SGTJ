@@ -4,7 +4,7 @@ function setFormFeedback(element, message, variant) {
   }
 
   element.textContent = message;
-  element.classList.remove("d-none", "alert-success", "alert-danger");
+  element.classList.remove("d-none", "alert-success", "alert-danger", "alert-info", "alert-warning");
   element.classList.add(`alert-${variant}`);
 }
 
@@ -28,61 +28,73 @@ function writeCustomerStorage(key, value) {
   }
 }
 
-function saveCustomerRental() {
+async function saveCustomerRental(feedback) {
   let rental;
   try {
     rental = JSON.parse(sessionStorage.getItem("sgtjRental") || "null");
-  } catch (error) {
-    console.error("No se pudo leer la solicitud de alquiler de esta sesión.", error);
+  } catch {
+    setFormFeedback(feedback, "La solicitud de esta sesión no se pudo leer. Vuelve a seleccionar un equipo.", "danger");
     return false;
   }
 
-  if (!rental || !rental.equipment) {
+  if (!rental?.equipment || typeof rental.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(rental.date)) {
+    setFormFeedback(feedback, "Vuelve a seleccionar un equipo para registrar la solicitud.", "danger");
+    return false;
+  }
+  return SGTJ.change(() => {
+    const rentals = SGTJ.read(SGTJ.keys.rentals);
+    if (rental.requestId && rentals.some((record) => record.requestId === rental.requestId)) return true;
+    const code = SGTJ.codeOf(rental);
+    const unit = SGTJ.fleet(rental.date, false).find((item) => code ? item.code === code : item.plate === rental.plate);
+    if (!unit || unit.state !== "Disponible") throw new Error("La unidad ya no está disponible para esa fecha. Vuelve a seleccionar equipo.");
+    if (rental.date < SGTJ.today()) throw new Error("La fecha de alquiler ya pasó. Vuelve a seleccionar una fecha.");
+    const identity = rental.requestId || SGTJ.id();
+    const draft = { ...rental, requestId: identity };
+    if (!rental.requestId) sessionStorage.setItem("sgtjRental", JSON.stringify(draft));
+    const record = {
+      ...draft,
+      reference: `SGTJ-${identity.replace(/-/g, "").slice(-10).toUpperCase()}`,
+      savedAt: new Date().toISOString(),
+      status: "Pendiente de confirmación por SGTJ",
+      client: draft.client || customerName(),
+    };
+    SGTJ.write(SGTJ.keys.rentals, [record, ...rentals]);
     return true;
-  }
-
-  const rentalsResult = readCustomerStorage("sgtjCustomerRentals", []);
-  if (rentalsResult.error) {
-    return false;
-  }
-  const rentals = rentalsResult.value;
-  if (!Array.isArray(rentals)) {
-    console.error("La lista de alquileres guardada en este navegador tiene un formato inválido.");
-    return false;
-  }
-  if (rental.requestId && rentals.some((record) => record.requestId === rental.requestId)) {
-    return true;
-  }
-
-  const record = {
-    ...rental,
-    reference: `SGTJ-${Date.now().toString().slice(-6)}`,
-    savedAt: new Date().toISOString(),
-    status: "Pendiente de confirmación por SGTJ",
-  };
-  rentals.unshift(record);
-  return writeCustomerStorage("sgtjCustomerRentals", rentals);
+  }, feedback);
 }
 
 function setupCustomerServices() {
+  const sectionLinks = [...document.querySelectorAll("[data-customer-section-link]")];
+  function updateSectionLinks() {
+    for (const link of sectionLinks) {
+      const current = location.hash === link.hash;
+      link.classList.toggle("active", current);
+      if (current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  if (sectionLinks.length) {
+    updateSectionLinks();
+    window.addEventListener("hashchange", updateSectionLinks);
+    for (const link of sectionLinks) {
+      link.addEventListener("click", () => {
+        const menu = link.closest(".offcanvas");
+        if (menu?.classList.contains("show")) window.bootstrap.Offcanvas.getInstance(menu)?.hide();
+      });
+    }
+  }
+
   const rentalList = document.querySelector("[data-customer-rentals]");
-  if (rentalList) {
-    const rentalsResult = readCustomerStorage("sgtjCustomerRentals", []);
-    const rentals = rentalsResult.value;
-    if (rentalsResult.error || !Array.isArray(rentals)) {
-      const error = document.createElement("p");
-      error.className = "alert alert-danger mb-0";
-      error.textContent = "No se pudieron mostrar tus registros porque los datos guardados tienen un formato inválido.";
-      rentalList.append(error);
-    } else if (rentals.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "text-secondary mb-0";
-      empty.textContent = "Aún no tienes solicitudes confirmadas en este navegador.";
-      rentalList.append(empty);
-    } else {
-      rentals.forEach((rental) => {
+  if (rentalList) SGTJ.observe(() => {
+    const customerId = sessionStorage.getItem("sgtjCustomerId");
+    const rentals = SGTJ.orders().filter((rental) => !rental.customerId || rental.customerId === customerId);
+    rentalList.replaceChildren();
+    if (!rentals.length) {
+      rentalList.innerHTML = '<p class="text-secondary mb-0">Aún no hay solicitudes registradas para este perfil de demostración.</p>';
+    }
+    for (const rental of rentals) {
         const item = document.createElement("article");
-        item.className = "customer-record-item";
+        item.className = "customer-record-item align-items-center";
         const details = document.createElement("span");
         const title = document.createElement("strong");
         title.textContent = rental.equipment || "Solicitud de alquiler";
@@ -90,29 +102,28 @@ function setupCustomerServices() {
         const dateText = rental.date ? new Date(`${rental.date}T00:00:00`).toLocaleDateString("es-PE") : "Fecha por confirmar";
         date.textContent = `${rental.reference || "Solicitud"} · ${dateText}`;
         details.append(title, date);
-        const status = document.createElement("span");
-        status.className = "customer-status";
-        status.textContent = rental.status || "Pendiente de confirmación por SGTJ";
-        item.append(details, status);
+        item.append(details);
+        item.insertAdjacentHTML("beforeend", SGTJ.badge(rental.state));
+        if (rental.assignment) {
+          const dispatch = document.createElement("small");
+          dispatch.textContent = `Despacho: ${rental.assignment.unitCode} · ${SGTJ.dateText(rental.assignment.start)} – ${SGTJ.dateText(rental.assignment.end)}`;
+          details.append(dispatch);
+        }
         rentalList.append(item);
-      });
     }
-  }
+  }, document.querySelector("[data-local-error]"));
 
   const unitSearch = document.querySelector("[data-customer-unit-search]");
   if (unitSearch) {
-    const units = Array.from(document.querySelectorAll("[data-customer-unit]"));
     const empty = document.querySelector("[data-customer-unit-empty]");
-    unitSearch.addEventListener("input", () => {
-      const query = unitSearch.value.trim().toLocaleLowerCase("es");
-      let matches = 0;
-      units.forEach((unit) => {
-        const visible = unit.textContent.toLocaleLowerCase("es").includes(query);
-        unit.classList.toggle("d-none", !visible);
-        if (visible) matches += 1;
-      });
-      if (empty) empty.classList.toggle("d-none", matches > 0);
-    });
+    const render = SGTJ.observe(() => {
+      const units = SGTJ.fleet().filter((unit) => SGTJ.normalize([unit.code, unit.plate, unit.name, unit.state].join(" ")).includes(SGTJ.normalize(unitSearch.value)));
+      const html = SGTJ.escape;
+      document.querySelector("[data-customer-unit-list]").innerHTML = units.map((unit) =>
+        `<article class="customer-record-item"><span class="text-break"><strong>${html(unit.name)}</strong><small>${html(unit.code)} · Placa ${html(unit.plate)}</small></span>${SGTJ.badge(unit.state)}</article>`).join("");
+      empty.classList.toggle("d-none", units.length > 0);
+    }, document.querySelector("[data-local-error]"));
+    unitSearch.addEventListener("input", render);
   }
 
   const failureForm = document.querySelector("[data-customer-failure-form]");
@@ -149,46 +160,42 @@ function setupCustomerServices() {
       });
     }
 
-    const previousReports = readCustomerStorage("sgtjCustomerFailureReports", []);
-    if (previousReports.error) {
-      setFormFeedback(feedback, "No se pudieron leer tus reportes guardados en este navegador.", "danger");
-    } else if (Array.isArray(previousReports.value)) {
-      renderReports(previousReports.value);
-    } else {
-      setFormFeedback(feedback, "La lista de reportes guardada tiene un formato inválido.", "danger");
-    }
+    const select = failureForm.elements.unit;
+    const render = SGTJ.observe(() => {
+      const selection = select.value;
+      SGTJ.options(select, [["", "Selecciona una unidad"], ...SGTJ.fleet().map((unit) => [unit.code, `${unit.name} · ${unit.plate}`]), ["otro", "Otro equipo"]]);
+      if (Array.from(select.options).some((option) => option.value === selection)) select.value = selection;
+      renderReports(SGTJ.read(SGTJ.keys.customerFailures));
+    }, feedback);
 
-    failureForm.addEventListener("submit", (event) => {
+    failureForm.addEventListener("submit", async (event) => {
       event.preventDefault();
+      failureForm.elements.description.value = failureForm.elements.description.value.trim();
       failureForm.classList.add("was-validated");
       if (!failureForm.checkValidity()) {
         failureForm.reportValidity();
         return;
       }
 
-      const reportsResult = readCustomerStorage("sgtjCustomerFailureReports", []);
-      if (reportsResult.error) {
-        setFormFeedback(feedback, "No se pudieron leer tus reportes guardados. Revisa los datos locales e inténtalo de nuevo.", "danger");
-        return;
-      }
-      const reports = reportsResult.value;
-      if (!Array.isArray(reports)) {
-        setFormFeedback(feedback, "No se pudieron leer tus reportes guardados. Revisa los datos locales e inténtalo de nuevo.", "danger");
-        return;
-      }
-      reports.unshift({
-        unit: failureForm.elements.unit.value,
+      const submit = failureForm.querySelector('[type="submit"]');
+      const record = {
+        id: SGTJ.id(),
+        unitCode: select.value,
+        unit: select.selectedOptions[0].textContent,
         description: failureForm.elements.description.value.trim(),
         savedAt: new Date().toISOString(),
-      });
-      if (!writeCustomerStorage("sgtjCustomerFailureReports", reports)) {
-        setFormFeedback(feedback, "No se pudo guardar el reporte en este navegador. Revisa el almacenamiento e inténtalo de nuevo.", "danger");
-        return;
-      }
-      renderReports(reports);
+      };
+      submit.disabled = true;
+      const saved = await SGTJ.change(() => {
+        SGTJ.write(SGTJ.keys.customerFailures, [record, ...SGTJ.read(SGTJ.keys.customerFailures)]);
+        return true;
+      }, feedback);
+      submit.disabled = false;
+      if (!saved) return;
       failureForm.reset();
       failureForm.classList.remove("was-validated");
-      setFormFeedback(feedback, "Reporte guardado en este navegador. Para recibir atención real, contacta directamente a SGTJ.", "success");
+      render();
+      setFormFeedback(feedback, "Reporte guardado en la demostración local.", "success");
     });
   }
 
@@ -197,6 +204,7 @@ function setupCustomerServices() {
     const feedback = document.querySelector("[data-customer-contact-feedback]");
     contactForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      contactForm.elements.message.value = contactForm.elements.message.value.trim();
       contactForm.classList.add("was-validated");
       if (!contactForm.checkValidity()) {
         contactForm.reportValidity();
@@ -242,6 +250,7 @@ function setupCustomerServices() {
 
     profileForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      nameInput.value = nameInput.value.trim();
       if (!profileForm.checkValidity()) {
         profileForm.reportValidity();
         return;
@@ -576,6 +585,8 @@ function setupLoginForm() {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const user = form.elements.user;
+    user.value = user.value.trim();
     form.classList.add("was-validated");
 
     if (!form.checkValidity()) {
@@ -583,10 +594,31 @@ function setupLoginForm() {
       return;
     }
 
-    const name = form.elements.user.value.trim();
-    sessionStorage.setItem("sgtjCustomerName", name);
-    window.location.href = "inicio.html";
+    const name = user.value;
+    try {
+      const account = SGTJ.users().find((item) => item.role === "Cliente" &&
+        SGTJ.normalize(item.email) === SGTJ.normalize(name));
+      if (account?.state === "Inactivo") {
+        setFormFeedback(document.querySelector("[data-customer-login-feedback]"), "Esta cuenta está inactiva en la demostración.", "danger");
+        return;
+      }
+      const previousId = sessionStorage.getItem("sgtjCustomerId");
+      const previousName = sessionStorage.getItem("sgtjCustomerName");
+      if (previousId !== (account?.id ?? null) || (!account && SGTJ.normalize(previousName) !== SGTJ.normalize(name))) {
+        sessionStorage.removeItem("sgtjRental");
+      }
+      sessionStorage.setItem("sgtjCustomerName", account?.name || name);
+      if (account) sessionStorage.setItem("sgtjCustomerId", account.id);
+      else sessionStorage.removeItem("sgtjCustomerId");
+      window.location.href = "inicio.html";
+    } catch {
+      setFormFeedback(document.querySelector("[data-customer-login-feedback]"), "No se pudo iniciar la demostración. Revisa el almacenamiento de este navegador.", "danger");
+    }
   });
+}
+
+function customerName() {
+  return sessionStorage.getItem("sgtjCustomerName") || "Carlos";
 }
 
 function setupCustomerName() {
@@ -597,7 +629,7 @@ function setupCustomerName() {
 
   let name = "Carlos";
   try {
-    name = sessionStorage.getItem("sgtjCustomerName") || name;
+    name = customerName();
   } catch (error) {
     console.error("No se pudo leer el nombre del cliente de esta sesión.", error);
   }
@@ -623,9 +655,10 @@ function setupRegistrationForm() {
     confirmation.setCustomValidity(confirmation.value === password.value ? "" : "Las contraseñas no coinciden.");
   });
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     confirmation.setCustomValidity(confirmation.value === password.value ? "" : "Las contraseñas no coinciden.");
+    form.elements.name.value = form.elements.name.value.trim();
     form.classList.add("was-validated");
 
     if (!form.checkValidity()) {
@@ -633,98 +666,122 @@ function setupRegistrationForm() {
       return;
     }
 
-    setFormFeedback(feedback, "Datos validados en este prototipo. No se creó una cuenta en el servidor.", "success");
+    const name = form.elements.name.value;
+    const email = form.elements.email.value.trim().toLowerCase();
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    const saved = await SGTJ.change(() => {
+      const users = SGTJ.users();
+      if (users.some((item) => SGTJ.normalize(item.email) === email)) throw new Error("Ya existe una cuenta local con ese correo.");
+      SGTJ.write(SGTJ.keys.users, [...users, { id: SGTJ.id(), name, email, role: "Cliente", state: "Activo" }]);
+      return true;
+    }, feedback);
+    submit.disabled = false;
+    if (!saved) return;
+    form.reset();
+    form.classList.remove("was-validated");
+    setFormFeedback(feedback, "Cuenta de demostración registrada en este navegador. Usa el correo de ejemplo para entrar al perfil.", "success");
   });
-}
-
-function setupEquipmentCards() {
-  const cards = document.querySelectorAll("[data-vehicle-card]");
-  const mobileSelect = document.querySelector("[data-mobile-equipment]");
-  const selectedEquipment = document.querySelector("[data-selected-equipment]");
-  const search = document.querySelector("[data-equipment-search]");
-
-  function updateSelection(value) {
-    cards.forEach((card) => {
-      const input = card.querySelector(".vehicle-radio");
-      const selected = input && input.value === value;
-      card.classList.toggle("selected", Boolean(selected));
-      if (input) {
-        input.checked = Boolean(selected);
-      }
-    });
-
-    if (mobileSelect && mobileSelect.value !== value) {
-      mobileSelect.value = value;
-    }
-
-    const input = Array.from(document.querySelectorAll(".vehicle-radio")).find((item) => item.value === value);
-    if (input && selectedEquipment) {
-      selectedEquipment.querySelector("strong").textContent = input.value;
-      selectedEquipment.querySelector("small").textContent = `Placa: ${input.dataset.plate}`;
-    }
-  }
-
-  cards.forEach((card) => {
-    const input = card.querySelector(".vehicle-radio");
-    if (input) {
-      input.addEventListener("change", () => updateSelection(input.value));
-    }
-  });
-
-  if (mobileSelect) {
-    mobileSelect.addEventListener("change", () => updateSelection(mobileSelect.value));
-  }
-
-  if (search) {
-    search.addEventListener("input", () => {
-      const query = search.value.trim().toLocaleLowerCase("es");
-      cards.forEach((card) => {
-        card.classList.toggle("d-none", !card.textContent.toLocaleLowerCase("es").includes(query));
-      });
-    });
-  }
-
-  if (cards.length) {
-    const selected = document.querySelector(".vehicle-radio:checked");
-    if (selected) {
-      updateSelection(selected.value);
-    }
-  }
 }
 
 function setupBookingForm() {
   const form = document.querySelector("[data-booking-form]");
-  if (!form) {
-    return;
+  if (!form) return;
+
+  const date = form.elements.date;
+  const mobile = form.querySelector("[data-mobile-equipment]");
+  const list = form.querySelector("[data-booking-units]");
+  const summary = form.querySelector("[data-selected-equipment]");
+  const search = document.querySelector("[data-equipment-search]");
+  const feedback = form.querySelector("[data-booking-feedback]");
+  const submit = form.querySelector('[type="submit"]');
+  const demoRate = 750;
+  let selected = null;
+  let units = [];
+
+  date.min = SGTJ.today();
+
+  function select(code) {
+    selected = code;
+    const unit = units.find((item) => item.code === code);
+    mobile.value = code;
+    for (const card of list.querySelectorAll("[data-vehicle-card]")) {
+      const radio = card.querySelector("input");
+      radio.checked = radio.value === code;
+      card.classList.toggle("selected", radio.checked);
+    }
+    const anyAvailable = units.some((item) => item.state === "Disponible");
+    summary.querySelector("strong").textContent = unit?.name || (anyAvailable ? "Selecciona una unidad" : "Sin unidad disponible");
+    summary.querySelector("small").textContent = unit ? "Placa: " + unit.plate : (anyAvailable ? "" : "Selecciona otra fecha.");
+    summary.querySelector("[data-booking-selected-state]").innerHTML = unit ? SGTJ.badge(unit.state) : "";
   }
 
-  const dateInput = form.querySelector("[data-rental-date]");
-  if (dateInput) {
-    const today = new Date();
-    today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-    dateInput.min = today.toISOString().slice(0, 10);
+  function filter() {
+    const term = SGTJ.normalize(search.value);
+    let shown = 0;
+    for (const card of list.querySelectorAll("[data-vehicle-card]")) {
+      const matches = SGTJ.normalize(card.textContent).includes(term);
+      card.classList.toggle("d-none", !matches);
+      if (matches) shown += 1;
+    }
+    form.querySelector("[data-booking-no-results]").classList.toggle("d-none", shown > 0);
   }
+
+  const render = SGTJ.observe(() => {
+    const html = SGTJ.escape;
+    units = SGTJ.fleet(date.value || SGTJ.today(), !date.value);
+    SGTJ.options(mobile, [["", "Selecciona maquinaria"], ...units.map((unit) =>
+      [unit.code, unit.name + " · " + unit.plate + " · " + unit.state, unit.state !== "Disponible"])]);
+    list.innerHTML = units.map((unit) => `<label class="vehicle-card ${unit.state === "Disponible" ? "" : "vehicle-unavailable"}" data-vehicle-card>
+      <input class="form-check-input vehicle-radio" type="radio" name="equipment" value="${html(unit.code)}" ${unit.state === "Disponible" ? "" : "disabled"}>
+      <span class="vehicle-thumb vehicle-thumb-excavator" aria-hidden="true"><i class="bi bi-truck-front"></i></span>
+      <span class="vehicle-copy"><span class="vehicle-name">${html(unit.name)}</span><span class="vehicle-detail">${html(unit.code)} · Placa: <strong>${html(unit.plate)}</strong></span></span>
+      ${SGTJ.badge(unit.state)}
+    </label>`).join("");
+    const available = units.filter((unit) => unit.state === "Disponible");
+    form.querySelector("[data-booking-count]").textContent = available.length + " disponibles";
+    submit.disabled = available.length === 0;
+    if (selected && !available.some((unit) => unit.code === selected)) {
+      setFormFeedback(feedback, "La unidad seleccionada ya no está disponible para esa fecha. Elige otra unidad o fecha.", "warning");
+      select("");
+    } else {
+      select(selected ?? available[0]?.code ?? "");
+    }
+    filter();
+  }, feedback);
+
+  function choose(code) {
+    feedback.classList.add("d-none");
+    select(code);
+  }
+  list.addEventListener("change", (event) => choose(event.target.value));
+  mobile.addEventListener("change", () => choose(mobile.value));
+  date.addEventListener("change", render);
+  search.addEventListener("input", filter);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     form.classList.add("was-validated");
-
-    const selected = document.querySelector(".vehicle-radio:checked");
-    if (!form.checkValidity() || !selected) {
-      form.reportValidity();
-      return;
+    if (!form.reportValidity()) return;
+    try {
+      const unit = SGTJ.fleet(date.value, false).find((item) => item.code === selected);
+      if (!unit || unit.state !== "Disponible") {
+        render();
+        setFormFeedback(feedback, "Selecciona una unidad disponible para esa fecha.", "danger");
+        if (mobile.getClientRects().length) mobile.focus();
+        else list.querySelector(".vehicle-card:not(.d-none) input:not(:disabled)")?.focus();
+        return;
+      }
+      const details = {
+        equipment: unit.name, unitCode: unit.code, plate: unit.plate, rate: demoRate,
+        date: date.value, notes: form.elements.notes.value.trim(), requestId: SGTJ.id(),
+        client: customerName(), customerId: sessionStorage.getItem("sgtjCustomerId"),
+      };
+      sessionStorage.setItem("sgtjRental", JSON.stringify(details));
+      window.location.href = "coordinador/confirmacion.html";
+    } catch {
+      setFormFeedback(feedback, "No se pudo guardar el borrador en este navegador.", "danger");
     }
-
-    const details = {
-      equipment: selected.value,
-      plate: selected.dataset.plate,
-      rate: Number(selected.dataset.rate),
-      date: dateInput.value,
-      notes: form.elements.notes.value.trim(),
-      requestId: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    };
-    sessionStorage.setItem("sgtjRental", JSON.stringify(details));
-    window.location.href = "coordinador/confirmacion.html";
   });
 }
 
@@ -734,15 +791,28 @@ function loadRentalSummary() {
     return;
   }
 
+  let draftValue;
   let rental;
   try {
-    rental = JSON.parse(sessionStorage.getItem("sgtjRental") || "null");
+    draftValue = sessionStorage.getItem("sgtjRental");
+    rental = JSON.parse(draftValue || "null");
   } catch (error) {
     console.error("No se pudieron leer los detalles del alquiler guardados en esta sesión.", error);
     rental = null;
   }
 
-  if (!rental) {
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    try {
+      if (sessionStorage.getItem("sgtjRental") !== draftValue) window.location.reload();
+    } catch {
+      window.location.reload();
+    }
+  });
+
+  if (!rental?.equipment) {
+    document.querySelector("[data-confirm-form]").classList.add("d-none");
+    document.querySelector("[data-rental-missing]").classList.remove("d-none");
     return;
   }
 
@@ -759,13 +829,22 @@ function loadRentalSummary() {
   const currency = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" });
 
   if (plate) plate.textContent = rental.plate;
-  if (date && rental.date) {
-    const [year, month, day] = rental.date.split("-");
-    date.textContent = `${day}/${month}/${year}`;
-  }
+  if (date) date.textContent = SGTJ.dateText(rental.date);
   if (base) base.textContent = currency.format(amount);
   if (tax) tax.textContent = currency.format(amount * 0.18);
   if (total) total.textContent = currency.format(amount * 1.18);
+
+  const form = document.querySelector("[data-confirm-form]");
+  try {
+    if (rental.requestId && SGTJ.read(SGTJ.keys.rentals).some((record) => record.requestId === rental.requestId)) {
+      form.dataset.rentalSaved = "true";
+      form.querySelector('[type="submit"]').disabled = true;
+      document.querySelector("[data-rental-record-link]").classList.remove("d-none");
+      setFormFeedback(document.querySelector("[data-confirm-feedback]"), "Esta solicitud ya está guardada en este navegador.", "success");
+    }
+  } catch {
+    setFormFeedback(document.querySelector("[data-confirm-feedback]"), "No se pudo consultar el historial local de solicitudes.", "danger");
+  }
 }
 
 function setupSignaturePad() {
@@ -778,6 +857,7 @@ function setupSignaturePad() {
   const placeholder = document.querySelector("[data-signature-placeholder]");
   let drawing = false;
   let hasSignature = false;
+  let keyboardPoint = null;
 
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
@@ -803,21 +883,27 @@ function setupSignaturePad() {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
+  function drawTo(x, y) {
+    context.lineTo(x, y);
+    context.stroke();
+    hasSignature = true;
+    placeholder?.classList.add("d-none");
+  }
+
   canvas.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    keyboardPoint = null;
     drawing = true;
     canvas.setPointerCapture(event.pointerId);
     const point = pointFromEvent(event);
     context.beginPath();
     context.moveTo(point.x, point.y);
-    hasSignature = true;
-    if (placeholder) placeholder.classList.add("d-none");
   });
 
   canvas.addEventListener("pointermove", (event) => {
     if (!drawing) return;
     const point = pointFromEvent(event);
-    context.lineTo(point.x, point.y);
-    context.stroke();
+    drawTo(point.x, point.y);
   });
 
   canvas.addEventListener("pointerup", () => {
@@ -827,11 +913,37 @@ function setupSignaturePad() {
     drawing = false;
   });
 
+  canvas.addEventListener("keydown", (event) => {
+    const directions = { ArrowUp: [0, -6], ArrowDown: [0, 6], ArrowLeft: [-6, 0], ArrowRight: [6, 0] };
+    const direction = directions[event.key];
+    if (event.key === " " || event.key === "Enter") {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (keyboardPoint) {
+        keyboardPoint = null;
+      } else {
+        keyboardPoint = [canvas.clientWidth / 2, canvas.clientHeight / 2];
+        context.beginPath();
+        context.moveTo(...keyboardPoint);
+      }
+    } else if (direction && keyboardPoint) {
+      event.preventDefault();
+      const [x, y] = keyboardPoint;
+      keyboardPoint = [
+        Math.max(3, Math.min(canvas.clientWidth - 3, x + direction[0])),
+        Math.max(3, Math.min(canvas.clientHeight - 3, y + direction[1])),
+      ];
+      if (keyboardPoint[0] !== x || keyboardPoint[1] !== y) drawTo(...keyboardPoint);
+    }
+  });
+  canvas.addEventListener("blur", () => { keyboardPoint = null; });
+
   const clearButton = document.querySelector("[data-clear-signature]");
   if (clearButton) {
     clearButton.addEventListener("click", () => {
       context.clearRect(0, 0, canvas.width, canvas.height);
       hasSignature = false;
+      keyboardPoint = null;
       if (placeholder) placeholder.classList.remove("d-none");
     });
   }
@@ -850,7 +962,8 @@ function setupConfirmationForm(signature) {
   const error = document.querySelector("[data-signature-error]");
   const feedback = document.querySelector("[data-confirm-feedback]");
 
-  form.addEventListener("submit", (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     form.classList.add("was-validated");
 
@@ -870,12 +983,14 @@ function setupConfirmationForm(signature) {
       setFormFeedback(feedback, "Esta solicitud ya fue guardada en este navegador.", "success");
       return;
     }
-    if (!saveCustomerRental()) {
-      setFormFeedback(feedback, "La firma fue capturada, pero la solicitud no se pudo guardar en este navegador. Revisa el almacenamiento e inténtalo de nuevo.", "danger");
+    submit.disabled = true;
+    if (!await saveCustomerRental(feedback)) {
+      submit.disabled = false;
       return;
     }
     form.dataset.rentalSaved = "true";
-    setFormFeedback(feedback, "Firma capturada en este prototipo. No se emitió un contrato real.", "success");
+    setFormFeedback(feedback, "Solicitud registrada en este navegador y disponible para Coordinación.", "success");
+    document.querySelector("[data-rental-record-link]").classList.remove("d-none");
   });
 }
 
@@ -885,6 +1000,18 @@ function setupAdminLogin() {
     return;
   }
 
+  const key = "sgtjAdminDemoEmail";
+  const feedback = document.querySelector("[data-admin-login-feedback]");
+  try {
+    const remembered = localStorage.getItem(key);
+    if (remembered) {
+      form.elements.email.value = remembered;
+      form.elements.remember.checked = true;
+    }
+  } catch {
+    setFormFeedback(feedback, "El navegador no pudo leer el correo recordado.", "danger");
+  }
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     form.classList.add("was-validated");
@@ -894,154 +1021,16 @@ function setupAdminLogin() {
       return;
     }
 
-    window.location.href = "admin-inicio.html";
-  });
-}
-
-function setupAdminUnitForm() {
-  const form = document.querySelector("[data-admin-unit-form]");
-  if (!form) {
-    return;
-  }
-
-  const feedback = document.querySelector("[data-admin-unit-feedback]");
-  const plate = form.elements.plate;
-
-  form.addEventListener("reset", () => {
-    form.classList.remove("was-validated");
-    if (feedback) {
-      feedback.classList.add("d-none");
-    }
-  });
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    plate.value = plate.value.trim().toLocaleUpperCase("es");
-    form.classList.add("was-validated");
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    setFormFeedback(feedback, "Formulario validado. La unidad no se guardó porque este prototipo no está conectado al sistema.", "info");
-  });
-}
-
-function setupAdminFleetSearch() {
-  const search = document.querySelector("[data-admin-search]");
-  if (!search) {
-    return;
-  }
-
-  const rows = Array.from(document.querySelectorAll("[data-admin-fleet-row]"));
-  const emptyMessage = document.querySelector("[data-admin-empty]");
-
-  search.addEventListener("input", () => {
-    const query = search.value.trim().toLocaleLowerCase("es");
-    let visibleRows = 0;
-
-    rows.forEach((row) => {
-      const matches = row.textContent.toLocaleLowerCase("es").includes(query);
-      row.classList.toggle("d-none", !matches);
-      if (matches) {
-        visibleRows += 1;
-      }
-    });
-
-    if (emptyMessage) {
-      emptyMessage.classList.toggle("d-none", visibleRows > 0);
-    }
-  });
-}
-
-function setupAdminReportForm() {
-  const form = document.querySelector("[data-admin-report-form]");
-  if (!form) {
-    return;
-  }
-
-  const from = form.elements.from;
-  const to = form.elements.to;
-  const results = document.querySelector("[data-report-results]");
-  const placeholder = document.querySelector("[data-report-placeholder]");
-  const period = document.querySelector("[data-report-period]");
-  const detailLink = document.querySelector("[data-report-detail-link]");
-  const feedback = document.querySelector("[data-report-feedback]");
-
-  function formatDate(value) {
-    const [year, month, day] = value.split("-");
-    return `${day}/${month}/${year}`;
-  }
-
-  function validateRange() {
-    to.setCustomValidity(from.value && to.value && to.value < from.value ? "La fecha final debe ser igual o posterior a la fecha inicial." : "");
-  }
-
-  from.addEventListener("input", validateRange);
-  to.addEventListener("input", validateRange);
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    validateRange();
-    form.classList.add("was-validated");
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    if (results) results.classList.remove("d-none");
-    if (placeholder) placeholder.classList.add("d-none");
-    if (detailLink) detailLink.classList.remove("d-none");
-    if (period) period.textContent = `Periodo: ${formatDate(from.value)} – ${formatDate(to.value)}`;
-    setFormFeedback(feedback, "Vista previa ilustrativa; los indicadores no provienen de datos reales.", "info");
-  });
-}
-
-function setupAdminSettingsForm() {
-  const form = document.querySelector("[data-admin-settings-form]");
-  if (!form) {
-    return;
-  }
-
-  const password = form.elements.password;
-  const confirmation = form.elements.confirmPassword;
-  const feedback = document.querySelector("[data-admin-settings-feedback]");
-
-  function validatePasswords() {
-    const hasPassword = password.value || confirmation.value;
-    confirmation.setCustomValidity(hasPassword && password.value !== confirmation.value ? "Las contraseñas no coinciden." : "");
-  }
-
-  password.addEventListener("input", validatePasswords);
-  confirmation.addEventListener("input", validatePasswords);
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    validatePasswords();
-    form.classList.add("was-validated");
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    setFormFeedback(feedback, "Los datos se validaron en esta vista; los cambios no se guardaron en una cuenta.", "info");
-  });
-}
-
-function setupAdminActions() {
-  document.querySelectorAll("[data-admin-action]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const feedback = document.querySelector("[data-admin-action-feedback], [data-report-feedback]");
-      if (button.dataset.adminAction === "users") {
-        setFormFeedback(feedback, "No se crearon ni editaron usuarios: esta vista solo muestra datos de ejemplo.", "info");
+    try {
+      if (form.elements.remember.checked) localStorage.setItem(key, form.elements.email.value.trim());
+      else localStorage.removeItem(key);
+    } catch {
+      if (form.elements.remember.checked) {
+        setFormFeedback(feedback, "No se pudo recordar el correo. Puedes continuar con esa opción desmarcada.", "danger");
         return;
       }
-
-      setFormFeedback(feedback, "No se generó ningún archivo. La exportación requiere datos y servicios conectados.", "info");
-    });
+    }
+    window.location.href = "admin-inicio.html";
   });
 }
 
@@ -1053,6 +1042,7 @@ function setupCoordinatorLogin() {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    form.elements.user.value = form.elements.user.value.trim();
     form.classList.add("was-validated");
 
     if (!form.checkValidity()) {
@@ -1061,261 +1051,6 @@ function setupCoordinatorLogin() {
     }
 
     window.location.href = "coordinador-inicio.html";
-  });
-}
-
-function setupCoordinatorUnitSearch() {
-  const search = document.querySelector("[data-coordinator-unit-search]");
-  if (!search) {
-    return;
-  }
-
-  const units = Array.from(document.querySelectorAll("[data-coordinator-unit]"));
-  const emptyMessage = document.querySelector("[data-coordinator-unit-empty]");
-
-  search.addEventListener("input", () => {
-    const query = search.value.trim().toLocaleLowerCase("es");
-    let matches = 0;
-
-    units.forEach((unit) => {
-      const visible = unit.textContent.toLocaleLowerCase("es").includes(query);
-      unit.classList.toggle("d-none", !visible);
-      if (visible) {
-        matches += 1;
-      }
-    });
-
-    if (emptyMessage) {
-      emptyMessage.classList.toggle("d-none", matches > 0);
-    }
-  });
-}
-
-function setupCoordinatorUnitDetail() {
-  const codeNode = document.querySelector("[data-coordinator-detail-code]");
-  if (!codeNode) {
-    return;
-  }
-
-  const units = {
-    "EX-001": { name: "Excavadora", model: "Caterpillar 320D", type: "Excavadora", available: true },
-    "CA-003": { name: "Cargador", model: "CAT 950", type: "Cargador", available: true },
-    "RO-005": { name: "Rodillo", model: "Dynapac", type: "Rodillo", available: false, state: "Unidad reservada" },
-    "VO-006": { name: "Volquete", model: "Volvo", type: "Volquete", available: false, state: "Actualmente en tránsito" },
-    "MO-004": { name: "Motoniveladora", model: "CAT 140K", type: "Motoniveladora", available: false, state: "Requiere revisión" },
-    "EX-007": { name: "Excavadora", model: "Caterpillar 320D", type: "Excavadora", available: true },
-  };
-  const requestedCode = new URLSearchParams(window.location.search).get("unidad") || "EX-001";
-  const unit = units[requestedCode] || units["EX-001"];
-  const code = units[requestedCode] ? requestedCode : "EX-001";
-  const status = document.querySelector("[data-coordinator-detail-status]");
-  const state = document.querySelector("[data-coordinator-detail-state]");
-  const project = document.querySelector("[data-coordinator-detail-project]");
-  const link = document.querySelector("[data-coordinator-detail-link]");
-
-  codeNode.textContent = code;
-  document.querySelector("[data-coordinator-detail-name]").textContent = unit.name;
-  document.querySelector("[data-coordinator-detail-model]").textContent = unit.model;
-  document.querySelector("[data-coordinator-detail-type]").textContent = unit.type;
-  document.querySelector("[data-coordinator-detail-plate]").textContent = code;
-  status.textContent = unit.available ? "Disponible" : unit.state.replace("Unidad ", "");
-  status.classList.remove("coordinator-status-available", "coordinator-status-reserved", "coordinator-status-transit", "coordinator-status-maintenance");
-  status.classList.add(unit.available ? "coordinator-status-available" : code === "MO-004" ? "coordinator-status-maintenance" : code === "VO-006" ? "coordinator-status-transit" : "coordinator-status-reserved");
-  state.textContent = unit.available ? "Lista para operar" : unit.state;
-  project.textContent = unit.available ? "Sin asignación" : code === "RO-005" ? "Movimiento de tierras" : "No disponible para asignación";
-  link.href = unit.available ? `coordinador-asignar-despacho.html?unidad=${encodeURIComponent(code)}` : "coordinador-unidades.html";
-  link.classList.toggle("disabled", !unit.available);
-  link.setAttribute("aria-disabled", String(!unit.available));
-  link.innerHTML = unit.available ? 'Seleccionar unidad <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>' : "Unidad no disponible";
-}
-
-function readCoordinatorDispatch() {
-  let serialized;
-  try {
-    serialized = sessionStorage.getItem("sgtjCoordinatorDispatch");
-  } catch (error) {
-    console.error("No se pudo acceder al borrador de despacho de esta sesión.", error);
-    return { data: null, error: "No se pudo acceder al borrador del despacho en esta sesión." };
-  }
-
-  if (!serialized) {
-    return { data: null, error: "" };
-  }
-
-  try {
-    return { data: JSON.parse(serialized), error: "" };
-  } catch (error) {
-    console.error("El borrador de despacho de esta sesión no tiene un formato válido.", error);
-    return { data: null, error: "El borrador del despacho no se pudo leer. Inicia una nueva asignación." };
-  }
-}
-
-function formatCoordinatorDate(value) {
-  const [year, month, day] = value.split("-");
-  return `${day}/${month}/${year}`;
-}
-
-function setupCoordinatorAssignment() {
-  const form = document.querySelector("[data-coordinator-assignment]");
-  if (!form) {
-    return;
-  }
-
-  const start = form.elements.start;
-  const end = form.elements.end;
-  const unit = form.elements.unit;
-  const feedback = document.querySelector("[data-coordinator-assignment-feedback]");
-  const today = new Date();
-  today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
-  start.min = today.toISOString().slice(0, 10);
-  end.min = start.min;
-
-  const requestedUnit = new URLSearchParams(window.location.search).get("unidad");
-  if (requestedUnit && Array.from(unit.options).some((option) => option.value.startsWith(`${requestedUnit}|`))) {
-    unit.value = Array.from(unit.options).find((option) => option.value.startsWith(`${requestedUnit}|`)).value;
-  }
-
-  function validateDates() {
-    end.min = start.value || start.min;
-    end.setCustomValidity(start.value && end.value && end.value < start.value ? "La fecha de fin debe ser igual o posterior a la fecha de inicio." : "");
-  }
-
-  start.addEventListener("change", validateDates);
-  end.addEventListener("change", validateDates);
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    validateDates();
-    form.classList.add("was-validated");
-    feedback.classList.add("d-none");
-
-    if (!form.elements.order.value) {
-      feedback.textContent = "Falta seleccionar un pedido de cliente para programar el despacho.";
-      feedback.classList.remove("d-none");
-      form.elements.order.reportValidity();
-      return;
-    }
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    const [orderId, client] = form.elements.order.value.split("|");
-    const [unitCode, unitName] = form.elements.unit.value.split("|");
-    const dispatch = {
-      orderId,
-      client,
-      unitCode,
-      unitName,
-      operator: form.elements.operator.value,
-      project: form.elements.project.value,
-      start: start.value,
-      end: end.value,
-      confirmed: false,
-    };
-
-    try {
-      sessionStorage.setItem("sgtjCoordinatorDispatch", JSON.stringify(dispatch));
-    } catch (error) {
-      console.error("No se pudo guardar el borrador de despacho en esta sesión.", error);
-      feedback.textContent = "No se pudo guardar el borrador en esta sesión. Revisa la configuración del navegador e inténtalo de nuevo.";
-      feedback.classList.remove("d-none");
-      return;
-    }
-
-    window.location.href = "coordinador-validacion.html";
-  });
-}
-
-function setupCoordinatorReview() {
-  const summary = document.querySelector("[data-coordinator-draft-summary]");
-  if (!summary) {
-    return;
-  }
-
-  const missingMessage = document.querySelector("[data-coordinator-draft-missing]");
-  const missingText = document.querySelector("[data-coordinator-draft-message]");
-  const result = readCoordinatorDispatch();
-  if (!result.data) {
-    missingText.textContent = result.error || "No hay una asignación pendiente para validar.";
-    missingMessage.classList.remove("d-none");
-    return;
-  }
-
-  const dispatch = result.data;
-  if (dispatch.confirmed) {
-    missingText.textContent = "Esta asignación ya fue confirmada. Puedes iniciar una nueva solicitud.";
-    missingMessage.classList.remove("d-none");
-    return;
-  }
-
-  summary.querySelector("[data-dispatch-client]").textContent = dispatch.client;
-  summary.querySelector("[data-dispatch-order]").textContent = dispatch.orderId;
-  summary.querySelector("[data-dispatch-unit]").textContent = `${dispatch.unitCode} · ${dispatch.unitName}`;
-  summary.querySelector("[data-dispatch-operator]").textContent = dispatch.operator;
-  summary.querySelector("[data-dispatch-project]").textContent = dispatch.project;
-  summary.querySelector("[data-dispatch-start]").textContent = formatCoordinatorDate(dispatch.start);
-  summary.querySelector("[data-dispatch-end]").textContent = formatCoordinatorDate(dispatch.end);
-  summary.classList.remove("d-none");
-
-  const confirmButton = document.querySelector("[data-coordinator-confirm-dispatch]");
-  const errorMessage = document.querySelector("[data-coordinator-review-error]");
-  confirmButton.addEventListener("click", () => {
-    const latest = readCoordinatorDispatch();
-    if (!latest.data || latest.data.confirmed) {
-      errorMessage.textContent = latest.error || "No hay un borrador pendiente para confirmar.";
-      errorMessage.classList.remove("d-none");
-      return;
-    }
-
-    latest.data.confirmed = true;
-    try {
-      sessionStorage.setItem("sgtjCoordinatorDispatch", JSON.stringify(latest.data));
-    } catch (error) {
-      console.error("No se pudo confirmar el borrador de despacho en esta sesión.", error);
-      errorMessage.textContent = "No se pudo confirmar el borrador en esta sesión. Inténtalo de nuevo.";
-      errorMessage.classList.remove("d-none");
-      return;
-    }
-
-    window.location.href = "coordinador-confirmacion.html";
-  });
-}
-
-function setupCoordinatorConfirmation() {
-  const confirmation = document.querySelector("[data-coordinator-confirmation]");
-  if (!confirmation) {
-    return;
-  }
-
-  const missingMessage = document.querySelector("[data-coordinator-confirmation-missing]");
-  const missingText = document.querySelector("[data-coordinator-confirmation-message]");
-  const result = readCoordinatorDispatch();
-  if (!result.data || !result.data.confirmed) {
-    missingText.textContent = result.error || "No hay una asignación confirmada en esta sesión.";
-    missingMessage.classList.remove("d-none");
-    return;
-  }
-
-  const dispatch = result.data;
-  confirmation.querySelector("[data-dispatch-client]").textContent = dispatch.client;
-  confirmation.querySelector("[data-dispatch-unit]").textContent = `${dispatch.unitCode} · ${dispatch.unitName}`;
-  confirmation.querySelector("[data-dispatch-operator]").textContent = dispatch.operator;
-  confirmation.querySelector("[data-dispatch-project]").textContent = dispatch.project;
-  confirmation.querySelector("[data-dispatch-period]").textContent = `${formatCoordinatorDate(dispatch.start)} – ${formatCoordinatorDate(dispatch.end)}`;
-  confirmation.classList.remove("d-none");
-}
-
-function setupCoordinatorExport() {
-  const button = document.querySelector("[data-coordinator-export]");
-  if (!button) {
-    return;
-  }
-
-  button.addEventListener("click", () => {
-    const feedback = document.querySelector("[data-coordinator-export-feedback]");
-    setFormFeedback(feedback, "No se generó ningún archivo. La exportación requiere datos y un servicio conectado.", "info");
   });
 }
 
@@ -1343,12 +1078,27 @@ function writeOperatorSession(key, value) {
   }
 }
 
+function operatorIdentity() {
+  const name = readOperatorSession("sgtjOperatorName").value?.trim() || "Carlos";
+  const stored = readOperatorSession("sgtjOperatorId").value;
+  const normalized = SGTJ.normalize(name);
+  const user = SGTJ.users().find((item) => item.role === "Operador" &&
+    (item.id === stored || !stored && [item.name, item.email, item.id].some((value) => SGTJ.normalize(value) === normalized)));
+  const id = stored || user?.id || "local:" + normalized;
+  const profile = SGTJ.read(SGTJ.keys.operatorProfiles, {})[id];
+  return { id, name: profile?.name || user?.name || name, email: profile?.email || user?.email || "" };
+}
+
 function getOperatorName() {
-  const result = readOperatorSession("sgtjOperatorName");
-  return result.value && result.value.trim() ? result.value.trim() : "Carlos";
+  try {
+    return operatorIdentity().name;
+  } catch {
+    return readOperatorSession("sgtjOperatorName").value || "Carlos";
+  }
 }
 
 function updateOperatorNames() {
+  if (!document.querySelector("[data-operator-name]")) return;
   const name = getOperatorName();
   document.querySelectorAll("[data-operator-name]").forEach((element) => {
     element.textContent = name;
@@ -1370,12 +1120,22 @@ function setupOperatorLogin() {
   const showPassword = form.querySelector("[data-operator-show-password]");
   const error = document.querySelector("[data-operator-login-error]");
 
+  try {
+    SGTJ.options(form.querySelector("datalist"), SGTJ.users()
+      .filter((user) => user.role === "Operador" && user.state === "Activo")
+      .map((user) => [user.email, SGTJ.operatorName(user)]));
+  } catch {
+    setFormFeedback(error, "No se pudo leer la lista local de operadores.", "danger");
+  }
+
   showPassword.addEventListener("change", () => {
     password.type = showPassword.checked ? "text" : "password";
   });
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    const input = form.elements.user;
+    input.value = input.value.trim();
     form.classList.add("was-validated");
 
     if (!form.checkValidity()) {
@@ -1383,7 +1143,25 @@ function setupOperatorLogin() {
       return;
     }
 
-    if (!writeOperatorSession("sgtjOperatorName", form.elements.user.value.trim())) {
+    const name = input.value;
+    let id;
+    try {
+      const user = SGTJ.users().find((item) => item.role === "Operador" &&
+        [item.id, item.name, item.email, SGTJ.operatorName(item)].some((value) => SGTJ.normalize(value) === SGTJ.normalize(name)));
+      if (user?.state === "Inactivo") {
+        setFormFeedback(error, "Ese operador está inactivo en la demostración.", "danger");
+        return;
+      }
+      id = user?.id || "local:" + SGTJ.normalize(name);
+      if (sessionStorage.getItem("sgtjOperatorId") !== id) {
+        sessionStorage.removeItem(OPERATOR_SELECTION_KEY);
+        sessionStorage.removeItem(OPERATOR_MODE_KEY);
+      }
+    } catch {
+      setFormFeedback(error, "No se pudo leer la lista local de operadores.", "danger");
+      return;
+    }
+    if (!writeOperatorSession("sgtjOperatorName", name) || !writeOperatorSession("sgtjOperatorId", id)) {
       error.textContent = "No se pudo iniciar la sesión de demostración en este navegador. Habilita el almacenamiento de sesión e inténtalo de nuevo.";
       error.classList.remove("d-none");
       return;
@@ -1395,103 +1173,84 @@ function setupOperatorLogin() {
 
 function setupOperatorEquipment() {
   const page = document.querySelector("[data-operator-equipment-page]");
-  if (!page) {
-    return;
-  }
+  if (!page) return;
 
-  const params = new URLSearchParams(window.location.search);
-  const requestedMode = params.get("accion");
-  const mode = ["horometro", "falla", "consulta"].includes(requestedMode) ? requestedMode : "horometro";
-  const form = document.querySelector("[data-operator-equipment-form]");
-  const search = document.querySelector("[data-operator-equipment-search]");
-  const cards = Array.from(document.querySelectorAll("[data-operator-equipment-card]"));
-  const emptyMessage = document.querySelector("[data-operator-no-results]");
-  const feedback = document.querySelector("[data-operator-equipment-feedback]");
-  const count = document.querySelector("[data-operator-equipment-count]");
-  const error = document.querySelector("[data-operator-equipment-error]");
-  const continueButton = document.querySelector("[data-operator-equipment-continue]");
-  const equipmentInputs = Array.from(form.querySelectorAll('input[name="equipment"]'));
+  const requested = new URLSearchParams(location.search).get("accion");
+  const mode = ["falla", "consulta"].includes(requested) ? requested : "horometro";
+  const form = page.querySelector("[data-operator-equipment-form]");
+  const search = page.querySelector("[data-operator-equipment-search]");
+  const output = form.querySelector("[data-operator-equipment-list]");
+  const empty = form.querySelector("[data-operator-no-results]");
+  const feedback = form.querySelector("[data-operator-equipment-feedback]");
+  const error = form.querySelector("[data-operator-equipment-error]");
+  const count = page.querySelector("[data-operator-equipment-count]");
+  const submit = form.querySelector("[data-operator-equipment-continue]");
   const titles = {
-    horometro: { eyebrow: "Registrar horómetro", description: "Elige la unidad a la que registrarás las horas de uso." },
-    falla: { eyebrow: "Reportar falla", description: "Elige la unidad que presenta la falla o novedad." },
-    consulta: { eyebrow: "Consultar unidad", description: "Busca una unidad por código o placa para revisar su disponibilidad." },
+    horometro: ["Registrar horómetro", "Elige la unidad a la que registrarás las horas de uso."],
+    falla: ["Reportar falla", "Elige la unidad que presenta la falla o novedad."],
+    consulta: ["Consultar unidad", "Busca una unidad por código o placa para revisar su información."],
   };
+  document.querySelector("[data-operator-equipment-eyebrow]").textContent = titles[mode][0];
+  document.querySelector("[data-operator-equipment-description]").textContent = titles[mode][1];
+  if (mode === "consulta") submit.textContent = "Consultar unidad";
+  else document.querySelector('.operator-mobile-nav [aria-current="page"]')?.setAttribute("aria-current", "location");
 
-  document.querySelector("[data-operator-equipment-eyebrow]").textContent = titles[mode].eyebrow;
-  document.querySelector("[data-operator-equipment-description]").textContent = titles[mode].description;
-  if (mode === "consulta") {
-    continueButton.textContent = "Consultar unidad";
-    equipmentInputs.forEach((input) => {
-      input.disabled = false;
-    });
-  } else {
-    equipmentInputs.forEach((input) => {
-      input.disabled = input.dataset.available === "false";
-    });
-  }
+  const canRegister = (unit) => mode !== "horometro" || unit.state === "Disponible" ||
+    unit.state === "En operación" && unit.assignment?.operatorId === operatorIdentity().id;
 
-  function updateSearch() {
-    const query = search.value.trim().toLocaleLowerCase("es");
-    let visible = 0;
-
-    cards.forEach((card) => {
-      const matches = card.textContent.toLocaleLowerCase("es").includes(query);
-      card.classList.toggle("d-none", !matches);
-      if (matches) {
-        visible += 1;
-      }
-    });
-
-    emptyMessage.classList.toggle("d-none", visible > 0);
-    count.textContent = query ? `${visible} resultado${visible === 1 ? "" : "s"}` : "1 disponible";
-  }
-
-  search.addEventListener("input", updateSearch);
-  equipmentInputs.forEach((input) => {
-    input.addEventListener("change", () => {
-      error.classList.remove("d-block");
-      feedback.classList.add("d-none");
-    });
+  const render = SGTJ.observe(() => {
+    const selected = form.querySelector('[name="equipment"]:checked')?.value;
+    const shown = SGTJ.fleet().filter((unit) =>
+      SGTJ.normalize([unit.code, unit.plate, unit.name, unit.state].join(" ")).includes(SGTJ.normalize(search.value)));
+    const html = SGTJ.escape;
+    output.innerHTML = shown.map((unit) => {
+      const enabled = canRegister(unit);
+      return `<label class="operator-equipment-option ${enabled ? "" : "operator-equipment-unavailable"}">
+        <input class="form-check-input" type="radio" name="equipment" value="${html(unit.code)}" ${!enabled ? "disabled" : selected === unit.code ? "checked" : ""}>
+        <span class="operator-equipment-glyph" aria-hidden="true"><i class="bi bi-truck-front"></i></span>
+        <span class="operator-equipment-copy"><strong>${html(unit.name)}</strong><small>${html(unit.code)} · Placa ${html(unit.plate)}</small>${SGTJ.badge(unit.state)}</span>
+      </label>`;
+    }).join("");
+    empty.classList.toggle("d-none", shown.length > 0);
+    count.textContent = shown.length + " unidades";
+    submit.disabled = !shown.some(canRegister);
+  }, feedback);
+  search.addEventListener("input", () => {
+    render();
+    feedback.classList.add("d-none");
+    error.classList.remove("d-block");
   });
-
+  output.addEventListener("change", () => {
+    error.classList.remove("d-block");
+    feedback.classList.add("d-none");
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    form.classList.add("was-validated");
-    feedback.classList.add("d-none");
-
-    const selected = form.querySelector('input[name="equipment"]:checked');
+    const selected = form.querySelector('[name="equipment"]:checked');
     if (!selected) {
       error.classList.add("d-block");
       return;
     }
-
-    error.classList.remove("d-block");
-    const selection = {
-      code: selected.value,
-      name: selected.dataset.name,
-      plate: selected.dataset.plate,
-      previousReading: Number(selected.dataset.reading),
-      available: selected.dataset.available !== "false",
-    };
-
-    if (mode === "consulta") {
-      feedback.textContent = selection.available
-        ? `${selection.name} · Placa ${selection.plate} · Disponible para operar.`
-        : `${selection.name} · Placa ${selection.plate} · En mantenimiento, no disponible.`;
-      feedback.classList.remove("d-none");
-      return;
+    try {
+      const unit = SGTJ.fleet().find((record) => record.code === selected.value);
+      if (!unit || !canRegister(unit)) {
+        setFormFeedback(feedback, "Esa unidad dejó de estar disponible para este registro.", "danger");
+        return;
+      }
+      if (mode === "consulta") {
+        const assignment = unit.assignment ? ` · Proyecto: ${unit.assignment.project} · ${SGTJ.dateText(unit.assignment.start)} – ${SGTJ.dateText(unit.assignment.end)}` : "";
+        setFormFeedback(feedback, `${unit.name} · Placa ${unit.plate} · ${unit.state} · Horómetro: ${SGTJ.hours(unit.hourMeter)}${assignment}`, "info");
+        return;
+      }
+      if (!writeOperatorSession(OPERATOR_SELECTION_KEY, JSON.stringify({ code: unit.code, name: unit.name, plate: unit.plate })) ||
+          !writeOperatorSession(OPERATOR_MODE_KEY, mode)) {
+        setFormFeedback(feedback, "No se pudo conservar la selección en esta sesión.", "danger");
+        return;
+      }
+      location.href = "operador-registro-horometro.html";
+    } catch {
+      setFormFeedback(feedback, "No se pudo leer la flota de este navegador.", "danger");
     }
-
-    if (!writeOperatorSession(OPERATOR_SELECTION_KEY, JSON.stringify(selection)) ||
-        !writeOperatorSession(OPERATOR_MODE_KEY, mode)) {
-      feedback.textContent = "No se pudo conservar la selección en esta sesión. Habilita el almacenamiento del navegador e inténtalo de nuevo.";
-      feedback.classList.remove("d-none");
-      feedback.classList.remove("alert-info");
-      feedback.classList.add("alert-danger");
-      return;
-    }
-
-    window.location.href = "operador-registro-horometro.html";
   });
 }
 
@@ -1522,7 +1281,13 @@ function setupOperatorRegistration() {
   const warning = document.querySelector("[data-operator-registration-warning]");
   const selectionResult = readOperatorObject(OPERATOR_SELECTION_KEY);
   const modeResult = readOperatorSession(OPERATOR_MODE_KEY);
-  const selection = selectionResult.value;
+  const storedSelection = selectionResult.value;
+  let selection = null;
+  try {
+    if (storedSelection) selection = SGTJ.fleet().find((unit) => unit.code === SGTJ.codeOf(storedSelection));
+  } catch {
+    missingMessage.textContent = "No se pudo consultar la flota local. Vuelve al menú.";
+  }
   const mode = modeResult.value === "falla" ? "falla" : "horometro";
   const backLink = `operador-seleccionar-equipo.html?accion=${mode}`;
 
@@ -1570,23 +1335,25 @@ function setupOperatorRegistration() {
   } else {
     reading.required = true;
     reading.disabled = false;
-    document.querySelector("[data-operator-previous-reading]").textContent = selection.previousReading.toLocaleString("es-PE", {
+    document.querySelector("[data-operator-previous-reading]").textContent = selection.hourMeter.toLocaleString("es-PE", {
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
-    reading.min = String(selection.previousReading);
+    reading.min = String(selection.hourMeter);
     reading.value = "";
     page.dataset.operatorRecordType = "horometro";
   }
 
-  form.addEventListener("submit", (event) => {
+  const recordId = SGTJ.id();
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     form.classList.add("was-validated");
     error.classList.add("d-none");
     warning.classList.add("d-none");
+    observations.value = observations.value.trim();
     reading.setCustomValidity("");
 
-    if (mode === "horometro" && Number(reading.value) <= selection.previousReading) {
+    if (mode === "horometro" && Number(reading.value) <= selection.hourMeter) {
       reading.setCustomValidity("La lectura debe ser mayor que la lectura anterior.");
     }
 
@@ -1601,6 +1368,7 @@ function setupOperatorRegistration() {
 
     const savedAt = new Date();
     const record = {
+      id: recordId,
       type: mode,
       code: selection.code,
       name: selection.name,
@@ -1610,23 +1378,29 @@ function setupOperatorRegistration() {
       savedAt: savedAt.toISOString(),
       savedAtLabel: savedAt.toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" }),
     };
-    const recordsResult = readOperatorObject(OPERATOR_RECORDS_KEY);
-    if (recordsResult.error) {
-      error.textContent = recordsResult.error;
-      error.classList.remove("d-none");
-      return;
-    }
-
-    const records = Array.isArray(recordsResult.value) ? recordsResult.value : [];
-    records.unshift(record);
-    if (!writeOperatorSession(OPERATOR_RECORDS_KEY, JSON.stringify(records)) ||
-        !writeOperatorSession(OPERATOR_ACTIVE_RECORD_KEY, JSON.stringify(record))) {
-      error.textContent = "No se pudo guardar el registro temporal en esta sesión. Habilita el almacenamiento del navegador e inténtalo de nuevo.";
-      error.classList.remove("d-none");
-      return;
-    }
-
-    window.location.href = "operador-confirmacion.html";
+    submitButton.disabled = true;
+    const saved = await SGTJ.change(() => {
+      const records = SGTJ.operatorRecords();
+      if (records.some((item) => item.id === recordId)) return true;
+      const operator = operatorIdentity();
+      const unit = SGTJ.fleet().find((item) => item.code === selection.code);
+      if (!unit) throw new Error("La unidad no se encontró en la flota.");
+      if (mode === "horometro") {
+        if (unit.state !== "Disponible" && !(unit.state === "En operación" && unit.assignment?.operatorId === operator.id)) {
+          throw new Error("La unidad ya no está disponible para este operador.");
+        }
+        if (record.reading <= unit.hourMeter) {
+          throw new Error("Ingresa una lectura mayor que el horómetro actual: " + SGTJ.hours(unit.hourMeter) + ".");
+        }
+        record.previousReading = unit.hourMeter;
+      }
+      record.operatorId = operator.id;
+      record.operator = operator.name;
+      SGTJ.write(SGTJ.keys.operatorRecords, [record, ...records]);
+      return true;
+    }, error);
+    if (saved) location.href = SGTJ.url("operador-confirmacion.html", { registro: record.id });
+    else submitButton.disabled = false;
   });
 }
 
@@ -1637,18 +1411,17 @@ function setupOperatorConfirmation() {
   }
 
   const missing = document.querySelector("[data-operator-confirmation-missing]");
-  const result = readOperatorObject(OPERATOR_ACTIVE_RECORD_KEY);
+  const id = new URLSearchParams(location.search).get("registro");
+  let result = { value: null, error: "" };
+  try {
+    result = id ? { value: SGTJ.operatorRecords().find((item) => item.id === id), error: "" }
+      : readOperatorObject(OPERATOR_ACTIVE_RECORD_KEY);
+  } catch {
+    result.error = "No se pudo consultar el registro en el almacenamiento local.";
+  }
   const record = result.value;
   if (!record) {
-    if (result.error) {
-      missing.innerHTML = "";
-      missing.append(document.createTextNode(`${result.error} `));
-      const link = document.createElement("a");
-      link.className = "alert-link";
-      link.href = "operador-inicio.html";
-      link.textContent = "Volver al menú principal";
-      missing.append(link, document.createTextNode("."));
-    }
+    if (result.error) missing.querySelector("[data-operator-confirmation-message]").textContent = result.error;
     missing.classList.remove("d-none");
     return;
   }
@@ -1657,7 +1430,7 @@ function setupOperatorConfirmation() {
   card.querySelector("[data-operator-confirmation-title]").textContent = isFailure ? "Reporte registrado con éxito" : "Registro guardado con éxito";
   card.querySelector("[data-operator-confirmation-eyebrow]").textContent = isFailure ? "Falla reportada" : "Registro guardado con éxito";
   card.querySelector("[data-operator-confirmation-description]").textContent = isFailure
-    ? "La novedad del equipo se registró en esta sesión."
+    ? "La novedad se guardó para Coordinación y Administración."
     : "Resumen del horómetro guardado.";
   card.querySelector("[data-operator-confirmation-equipment]").textContent = record.name;
   card.querySelector("[data-operator-confirmation-date]").textContent = record.savedAtLabel;
@@ -1681,43 +1454,55 @@ function setupOperatorConfirmation() {
 function setupOperatorRecordAndProfileModals() {
   const recordsModal = document.getElementById("operator-records-modal");
   const profileModal = document.getElementById("operator-profile-modal");
+  const profileForm = profileModal?.querySelector("[data-operator-profile-form]");
+
+  profileForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { name, email } = profileForm.elements;
+    name.value = name.value.trim();
+    if (!profileForm.reportValidity()) return;
+    const message = profileForm.querySelector("[data-operator-profile-feedback]");
+    const saved = await SGTJ.change(() => {
+      const operator = operatorIdentity();
+      const profiles = SGTJ.read(SGTJ.keys.operatorProfiles, {});
+      SGTJ.write(SGTJ.keys.operatorProfiles, {
+        ...profiles, [operator.id]: { name: name.value, email: email.value.trim() },
+      });
+      return true;
+    }, message);
+    if (!saved) return;
+    updateOperatorNames();
+    setFormFeedback(message, "Perfil guardado en este navegador.", "success");
+  });
 
   document.querySelectorAll("[data-operator-records-open]").forEach((button) => {
     button.addEventListener("click", () => {
-      if (!recordsModal || !window.bootstrap || !window.bootstrap.Modal) {
-        console.error("No se pudo abrir la lista temporal porque el modal de Bootstrap no está disponible.");
-        return;
-      }
-
       const list = recordsModal.querySelector("[data-operator-record-list]");
-      list.replaceChildren();
-      const result = readOperatorObject(OPERATOR_RECORDS_KEY);
-
-      if (result.error) {
-        const message = document.createElement("p");
-        message.className = "alert alert-danger mb-0";
-        message.textContent = result.error;
-        list.append(message);
-      } else if (!Array.isArray(result.value) || result.value.length === 0) {
-        const message = document.createElement("p");
-        message.className = "operator-record-empty mb-0";
-        message.textContent = "Todavía no hay registros en esta sesión.";
-        list.append(message);
-      } else {
-        result.value.forEach((record) => {
+      try {
+        list.replaceChildren();
+        const operatorId = operatorIdentity().id;
+        const records = SGTJ.operatorRecords().filter((record) => !record.operatorId || record.operatorId === operatorId);
+        if (!records.length) list.innerHTML = '<p class="operator-record-empty mb-0">Todavía no hay registros para este operador.</p>';
+        for (const record of records) {
           const entry = document.createElement("article");
           entry.className = "operator-record-entry";
           const description = document.createElement("span");
+          description.className = "text-break";
           const title = document.createElement("strong");
           title.textContent = record.type === "falla" ? "Falla reportada" : "Horómetro registrado";
           const detail = document.createElement("small");
           detail.textContent = `${record.name} · Placa ${record.plate}`;
           description.append(title, detail);
+          const value = document.createElement("small");
+          value.textContent = record.type === "falla" ? record.observations : SGTJ.hours(record.reading);
+          description.append(value);
           const date = document.createElement("small");
-          date.textContent = record.savedAtLabel;
+          date.textContent = SGTJ.timeText(record.savedAt);
           entry.append(description, date);
           list.append(entry);
-        });
+        }
+      } catch {
+        list.innerHTML = '<p class="alert alert-danger mb-0">No se pudieron leer los registros de este navegador.</p>';
       }
 
       window.bootstrap.Modal.getOrCreateInstance(recordsModal).show();
@@ -1726,15 +1511,57 @@ function setupOperatorRecordAndProfileModals() {
 
   document.querySelectorAll("[data-operator-profile-open]").forEach((button) => {
     button.addEventListener("click", () => {
-      if (!profileModal || !window.bootstrap || !window.bootstrap.Modal) {
-        console.error("No se pudo abrir el perfil porque el modal de Bootstrap no está disponible.");
-        return;
+      const feedback = profileForm.querySelector("[data-operator-profile-feedback]");
+      feedback.classList.add("d-none");
+      try {
+        const identity = operatorIdentity();
+        profileForm.elements.name.value = identity.name;
+        profileForm.elements.email.value = identity.email;
+      } catch {
+        setFormFeedback(feedback, "No se pudo leer el perfil local.", "danger");
       }
-
-      updateOperatorNames();
       window.bootstrap.Modal.getOrCreateInstance(profileModal).show();
     });
   });
+}
+
+function setupOperatorAssignmentList() {
+  const output = document.querySelector("[data-operator-assignments]");
+  if (!output) return;
+  SGTJ.observe(() => {
+    const { id } = operatorIdentity();
+    const html = SGTJ.escape;
+    const records = SGTJ.dispatches().filter((dispatch) => dispatch.operatorId === id)
+      .sort((a, b) => b.start.localeCompare(a.start));
+    output.innerHTML = records.map((item) => {
+      const state = SGTJ.dispatchState(item);
+      return `<li class="list-group-item d-flex flex-column flex-sm-row align-items-start justify-content-between gap-2"><span class="text-break"><strong>${html(item.unitCode)} · ${html(item.unitName)}</strong><br>${html(item.project)} · ${SGTJ.dateText(item.start)} – ${SGTJ.dateText(item.end)}</span>${SGTJ.badge(state)}</li>`;
+    }).join("") || '<li class="list-group-item">Todavía no hay asignaciones para este operador.</li>';
+  }, document.querySelector("[data-local-error]"));
+}
+
+function migrateOperatorRecords() {
+  if (!document.body.classList.contains("operator-page") || !readOperatorSession(OPERATOR_RECORDS_KEY).value) return;
+  SGTJ.change(() => {
+    const existing = SGTJ.read(SGTJ.keys.operatorRecords);
+    const records = SGTJ.operatorRecords();
+    if (records.length > existing.length) SGTJ.write(SGTJ.keys.operatorRecords, records);
+  }, document.querySelector("[data-local-error]"));
+}
+
+function setupDemoSignout() {
+  for (const link of document.querySelectorAll("[data-demo-signout]")) {
+    link.addEventListener("click", () => {
+      const keys = link.dataset.demoSignout === "customer"
+        ? ["sgtjCustomerName", "sgtjCustomerId", "sgtjRental"]
+        : ["sgtjOperatorName", "sgtjOperatorId", OPERATOR_SELECTION_KEY, OPERATOR_MODE_KEY];
+      try {
+        keys.forEach((key) => sessionStorage.removeItem(key));
+      } catch {
+        // La navegación al acceso sigue disponible.
+      }
+    });
+  }
 }
 
 updateOperatorNames();
@@ -1743,27 +1570,18 @@ setupOperatorEquipment();
 setupOperatorRegistration();
 setupOperatorConfirmation();
 setupOperatorRecordAndProfileModals();
+setupOperatorAssignmentList();
+migrateOperatorRecords();
 
 setupPasswordToggles();
 setupLoginForm();
 setupCustomerName();
 setupRegistrationForm();
-setupEquipmentCards();
 setupBookingForm();
 loadRentalSummary();
 setupConfirmationForm(setupSignaturePad());
 setupAdminLogin();
-setupAdminUnitForm();
-setupAdminFleetSearch();
-setupAdminReportForm();
-setupAdminSettingsForm();
-setupAdminActions();
 setupCoordinatorLogin();
-setupCoordinatorUnitSearch();
-setupCoordinatorUnitDetail();
-setupCoordinatorAssignment();
-setupCoordinatorReview();
-setupCoordinatorConfirmation();
-setupCoordinatorExport();
 setupCustomerServices();
+setupDemoSignout();
 setupAccessibilityWidget();

@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Accesos rápidos para el operador de maquinaria de SGTJ.">
   <title>Menú principal | Operador SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="operator-page">
   <header class="operator-topbar">
     <a class="operator-brand" href="operador-inicio.html"><span class="operator-brand-mark" aria-hidden="true"></span><span>SGTJ <small>S.R.L.</small></span></a>
-    <div class="operator-topbar-actions"><span class="operator-topbar-label"><i class="bi bi-person-circle me-2" aria-hidden="true"></i><span data-operator-name>Carlos</span></span><a class="btn btn-sm btn-outline-secondary" href="operador-login.html"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Cerrar sesión</span></a></div>
+    <div class="operator-topbar-actions"><span class="operator-topbar-label"><i class="bi bi-person-circle me-2" aria-hidden="true"></i><span data-operator-name>Carlos</span></span><a class="btn btn-sm btn-outline-secondary" href="operador-login.html" data-demo-signout="operator" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i><span class="d-none d-sm-inline">Cerrar sesión</span></a></div>
   </header>
   <main class="operator-content container">
     <section class="operator-welcome">
@@ -33,7 +34,7 @@
       </a>
       <button class="operator-action-card" type="button" data-operator-records-open>
         <span class="operator-action-icon operator-action-icon-green"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
-        <span><strong>Mis registros</strong><small>Consulta los registros de esta sesión.</small></span>
+        <span><strong>Mis registros</strong><small>Consulta el historial de horómetro y fallas.</small></span>
         <i class="bi bi-arrow-right operator-action-arrow" aria-hidden="true"></i>
       </button>
       <a class="operator-action-card" href="operador-seleccionar-equipo.html?accion=consulta">
@@ -42,26 +43,38 @@
         <i class="bi bi-arrow-right operator-action-arrow" aria-hidden="true"></i>
       </a>
     </section>
-    <div class="operator-menu-feedback alert alert-info d-none mt-4" data-operator-menu-feedback role="status"></div>
-    <p class="prototype-note mt-4 mb-0">Prototipo visual: los registros se conservan solo durante esta sesión y no se envían a un servidor.</p>
+    <section class="card operator-panel mt-4" aria-labelledby="operator-assignments-title">
+      <div class="card-body p-3 p-md-4">
+        <h2 class="h5 fw-bold" id="operator-assignments-title">Mis asignaciones</h2>
+        <div class="alert d-none" data-local-error role="alert"></div>
+        <ul class="list-group" data-operator-assignments aria-live="polite"></ul>
+      </div>
+    </section>
+    <p class="prototype-note mt-4 mb-0">Asignaciones y actividad de demostración de este navegador.</p>
   </main>
   <footer class="operator-footer"><span>SGTJ · Sistema de Gestión Logística</span><button class="btn btn-link operator-profile-link" type="button" data-operator-profile-open><i class="bi bi-person-circle me-1" aria-hidden="true"></i>Mi perfil</button></footer>
   <nav class="operator-mobile-nav" aria-label="Navegación principal"><a class="active" href="operador-inicio.html" aria-current="page"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="operador-seleccionar-equipo.html?accion=consulta"><i class="bi bi-truck" aria-hidden="true"></i><span>Unidades</span></a><button type="button" data-operator-records-open><i class="bi bi-journal-text" aria-hidden="true"></i><span>Registros</span></button><button type="button" data-operator-profile-open><i class="bi bi-person" aria-hidden="true"></i><span>Mi perfil</span></button></nav>
   <div class="modal fade" id="operator-records-modal" tabindex="-1" aria-labelledby="operator-records-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
-      <div class="modal-header"><div><p class="eyebrow mb-1">Actividad de esta sesión</p><h2 class="modal-title fs-5 fw-bold" id="operator-records-title">Mis registros</h2></div><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-      <div class="modal-body"><div class="operator-record-list" data-operator-record-list></div><p class="prototype-note mt-3 mb-0">Estos registros temporales no se guardan en la cuenta ni en un servidor.</p></div>
+      <div class="modal-header"><div><p class="eyebrow mb-1">Actividad local</p><h2 class="modal-title fs-5 fw-bold" id="operator-records-title">Mis registros</h2></div><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body"><div class="operator-record-list" data-operator-record-list></div><p class="prototype-note mt-3 mb-0">Historial de demostración de este navegador.</p></div>
       <div class="modal-footer"><button class="btn btn-primary" type="button" data-bs-dismiss="modal">Cerrar</button></div>
     </div></div>
   </div>
   <div class="modal fade" id="operator-profile-modal" tabindex="-1" aria-labelledby="operator-profile-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
       <div class="modal-header"><h2 class="modal-title fs-5 fw-bold" id="operator-profile-title">Mi perfil</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-      <div class="modal-body"><div class="operator-profile-summary"><span class="operator-profile-avatar" aria-hidden="true">C</span><div><strong data-operator-name>Carlos</strong><span>Operador de maquinaria</span></div></div><p class="text-secondary small mt-3 mb-0">La información de perfil es ilustrativa y no se modifica desde este prototipo.</p></div>
+      <div class="modal-body"><div class="operator-profile-summary"><span class="operator-profile-avatar" aria-hidden="true">C</span><div><strong data-operator-name>Carlos</strong><span>Operador de maquinaria</span></div></div><form class="mt-3" data-operator-profile-form>
+          <div class="mb-3"><label class="form-label" for="operator-profile-name">Nombre visible</label><input class="form-control" id="operator-profile-name" name="name" maxlength="80" required></div>
+          <div class="mb-3"><label class="form-label" for="operator-profile-email">Correo de demostración</label><input class="form-control" id="operator-profile-email" name="email" type="email" maxlength="100"></div>
+          <button class="btn btn-primary" type="submit">Guardar perfil</button>
+          <p class="alert d-none mt-3 mb-0" data-operator-profile-feedback role="status"></p>
+        </form></div>
       <div class="modal-footer"><button class="btn btn-primary" type="button" data-bs-dismiss="modal">Cerrar</button></div>
     </div></div>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
   <script src="../js/app.js" defer></script>
 </body>
 </html>

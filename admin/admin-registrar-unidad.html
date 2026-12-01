@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Formulario de registro de maquinaria y vehículos de SGTJ.">
   <title>Registrar unidad | Administración SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="portal-page admin-page">
   <div class="admin-layout">
@@ -25,8 +26,9 @@
       <div class="admin-sidebar-account"><span class="admin-avatar" aria-hidden="true">A</span><span><strong>Administrador</strong><small>Acceso completo</small></span><a class="admin-signout" href="admin-login.html" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a></div>
     </aside>
     <main class="admin-main">
-      <header class="admin-topbar"><div><a class="admin-breadcrumb" href="admin-flota.html">Flota de unidades</a><span class="admin-topbar-divider">/</span><span>Administración</span></div><a class="admin-profile-link" href="admin-configuracion.html" aria-label="Configuración del administrador"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Administrador</span></a></header>
+      <header class="admin-topbar"><div><a class="admin-breadcrumb" href="admin-flota.html">Flota de unidades</a><span class="admin-topbar-divider">/</span><span>Administración</span></div><a class="admin-profile-link" href="admin-configuracion.html" aria-label="Configuración del administrador"><i class="bi bi-person-circle" aria-hidden="true"></i><span data-admin-profile-name>Administrador</span></a></header>
       <section class="admin-content container-fluid">
+        <p class="alert d-none" data-local-error role="alert"></p>
         <div class="admin-page-heading"><p class="eyebrow mb-2">Gestión de activos</p><h1 class="h2 fw-bold mb-1">Registrar unidad</h1><p class="text-secondary mb-0">Alta de maquinaria y vehículos.</p></div>
         <div class="row g-4 align-items-start">
           <div class="col-12 col-xl-8">
@@ -36,12 +38,13 @@
                 <p class="text-secondary small mb-4">Completa los campos para registrar una nueva unidad.</p>
                 <form data-admin-unit-form novalidate>
                   <div class="row g-3">
-                    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-plate">Placa <span class="text-danger">*</span></label><input class="form-control form-control-lg text-uppercase" id="unit-plate" name="plate" placeholder="ABC-123" autocomplete="off" required><div class="invalid-feedback">Ingresa la placa de la unidad.</div></div>
-                    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-model">Modelo <span class="text-danger">*</span></label><input class="form-control form-control-lg" id="unit-model" name="model" placeholder="Ej. Excavadora 320D" required><div class="invalid-feedback">Ingresa el modelo de la unidad.</div></div>
+                    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-code">Código <span class="text-danger">*</span></label><input class="form-control form-control-lg text-uppercase" id="unit-code" name="code" placeholder="EX-010" maxlength="24" pattern="[A-Za-z0-9\-]+" required><div class="invalid-feedback">Ingresa un código con letras, números o guiones.</div></div>
+                    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-plate">Placa <span class="text-danger">*</span></label><input class="form-control form-control-lg text-uppercase" id="unit-plate" name="plate" maxlength="12" pattern="[A-Za-z0-9\-]+" placeholder="ABC-123" autocomplete="off" required><div class="invalid-feedback">Ingresa una placa con letras, números o guiones.</div></div>
+                    <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-model">Modelo <span class="text-danger">*</span></label><input class="form-control form-control-lg" id="unit-model" name="model" maxlength="80" placeholder="Ej. Excavadora 320D" required><div class="invalid-feedback">Ingresa el modelo de la unidad.</div></div>
                     <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-hour-meter">Horómetro inicial <span class="text-danger">*</span></label><input class="form-control form-control-lg" id="unit-hour-meter" name="hourMeter" type="number" min="0" step="0.1" placeholder="Ej. 1250.5" inputmode="decimal" required><div class="invalid-feedback">Ingresa un horómetro válido.</div></div>
                     <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="unit-category">Categoría <span class="text-danger">*</span></label><select class="form-select form-select-lg" id="unit-category" name="category" required><option value="" selected disabled>Seleccionar categoría</option><option>Excavadora</option><option>Cargador</option><option>Retroexcavadora</option><option>Transporte</option><option>Motoniveladora</option></select><div class="invalid-feedback">Selecciona una categoría.</div></div>
                   </div>
-                  <p class="prototype-note mt-3 mb-0">* Campos obligatorios</p>
+                  <p class="prototype-note mt-3 mb-0">Las unidades se guardan en este navegador.</p>
                   <div class="alert d-none mt-3 mb-0" data-admin-unit-feedback role="status" aria-live="polite"></div>
                   <div class="admin-form-actions">
                     <a class="btn btn-outline-secondary" href="admin-flota.html">Cancelar</a>
@@ -55,15 +58,17 @@
             <aside class="admin-checklist">
               <h2 class="h6 fw-bold mb-3"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>Antes de guardar</h2>
               <ul><li>Verifica la placa única.</li><li>Revisa el horómetro inicial.</li><li>Confirma la categoría.</li></ul>
-              <p class="prototype-note mb-0">Este formulario solo valida los campos en tu navegador.</p>
+              <p class="prototype-note mt-3 mb-0">Las unidades se guardan en este navegador.</p>
             </aside>
           </div>
         </div>
       </section>
     </main>
-    <nav class="admin-mobile-nav" aria-label="Navegación principal"><a href="admin-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a class="active" href="admin-flota.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Flota</span></a><a href="admin-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reportes</span></a><a href="admin-configuracion.html"><i class="bi bi-person" aria-hidden="true"></i><span>Perfil</span></a></nav>
+    <nav class="admin-mobile-nav" aria-label="Navegación principal"><a href="admin-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a class="active" href="admin-flota.html" aria-current="location"><i class="bi bi-truck" aria-hidden="true"></i><span>Flota</span></a><a href="admin-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reportes</span></a><a href="admin-configuracion.html"><i class="bi bi-person" aria-hidden="true"></i><span>Perfil</span></a></nav>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/administracion.js" defer></script>
 </body>
 </html>

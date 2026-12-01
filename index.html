@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Acceso al portal de clientes de SGTJ.">
   <title>Iniciar sesión | SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="css/styles.css" rel="stylesheet">
+  <link rel="icon" href="assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="auth-page">
   <main class="auth-shell">
@@ -39,7 +40,7 @@
               <label for="login-user" class="form-label fw-semibold">Usuario</label>
               <div class="input-group input-group-lg">
                 <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
-                <input class="form-control" id="login-user" name="user" autocomplete="username" placeholder="Tu usuario" required>
+                <input class="form-control" id="login-user" name="user" autocomplete="username" placeholder="Usuario o dirección de correo" required>
               </div>
               <div class="invalid-feedback">Ingresa tu usuario.</div>
             </div>
@@ -47,7 +48,7 @@
               <label for="login-password" class="form-label fw-semibold">Contraseña</label>
               <div class="input-group input-group-lg">
                 <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
-                <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+                <input class="form-control" id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
               </div>
               <div class="invalid-feedback">Ingresa tu contraseña.</div>
             </div>
@@ -55,22 +56,24 @@
               <input class="form-check-input" id="remember-password" type="checkbox">
               <label class="form-check-label text-secondary" for="remember-password">Mostrar contraseña</label>
             </div>
-            <div class="alert alert-danger d-none" data-login-error role="alert">
-              <span class="fw-semibold">Credenciales inválidas.</span>
-              Este prototipo no valida usuarios con un servidor.
-            </div>
             <button class="btn btn-primary btn-lg w-100" type="submit">Ingresar al sistema <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
-            <p class="prototype-note mt-3 mb-0">Prototipo visual: el acceso no realiza autenticación real.</p>
+            <p class="alert d-none mt-3" data-customer-login-feedback role="alert"></p>
           </form>
           <p class="text-center mt-4 mb-0">¿No tienes una cuenta? <a class="link-emphasis fw-semibold" href="registro.html">Crear cuenta</a></p>
-          <p class="text-center mt-3 mb-0"><a class="link-emphasis fw-semibold" href="admin/admin-login.html">Acceso para administradores</a></p>
-          <p class="text-center mt-2 mb-0"><a class="link-emphasis fw-semibold" href="coordinador/coordinador-login.html">Acceso para coordinadores de operaciones</a></p>
-          <p class="text-center mt-2 mb-0"><a class="link-emphasis fw-semibold" href="operador/operador-login.html">Acceso para operadores de maquinaria</a></p>
+          <div class="dropdown-center text-center mt-3">
+            <button class="btn btn-link link-emphasis fw-semibold text-decoration-none dropdown-toggle" type="button" id="other-access-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="other-access-list">Otros accesos</button>
+            <ul class="dropdown-menu shadow-sm" id="other-access-list" aria-labelledby="other-access-toggle">
+              <li><a class="dropdown-item text-wrap" href="admin/admin-login.html">Administración</a></li>
+              <li><a class="dropdown-item text-wrap" href="coordinador/coordinador-login.html">Coordinación de operaciones</a></li>
+              <li><a class="dropdown-item text-wrap" href="operador/operador-login.html">Operador de maquinaria</a></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

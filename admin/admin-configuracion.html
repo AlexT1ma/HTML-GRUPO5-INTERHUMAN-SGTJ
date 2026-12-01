@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Preferencias de cuenta y seguridad de administración SGTJ.">
+  <meta name="description" content="Preferencias de cuenta de administración SGTJ.">
   <title>Configuración | Administración SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="portal-page admin-page">
   <div class="admin-layout">
@@ -25,9 +26,10 @@
       <div class="admin-sidebar-account"><span class="admin-avatar" aria-hidden="true">A</span><span><strong>Administrador</strong><small>Acceso completo</small></span><a class="admin-signout" href="admin-login.html" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a></div>
     </aside>
     <main class="admin-main">
-      <header class="admin-topbar"><div><span class="admin-topbar-brand">SGTJ</span><span class="admin-topbar-divider">/</span><span>Administración</span></div><a class="admin-profile-link" href="admin-configuracion.html" aria-current="page" aria-label="Configuración del administrador"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Administrador</span></a></header>
+      <header class="admin-topbar"><div><span class="admin-topbar-brand">SGTJ</span><span class="admin-topbar-divider">/</span><span>Administración</span></div><a class="admin-profile-link" href="admin-configuracion.html" aria-current="page" aria-label="Configuración del administrador"><i class="bi bi-person-circle" aria-hidden="true"></i><span data-admin-profile-name>Administrador</span></a></header>
       <section class="admin-content container-fluid">
-        <div class="admin-page-heading"><p class="eyebrow mb-2">Preferencias de cuenta y seguridad</p><h1 class="h2 fw-bold mb-1">Configuración</h1><p class="text-secondary mb-0">Administra tu perfil y las preferencias de seguridad.</p></div>
+        <p class="alert d-none" data-local-error role="alert"></p>
+        <div class="admin-page-heading"><p class="eyebrow mb-2">Preferencias de cuenta</p><h1 class="h2 fw-bold mb-1">Configuración</h1><p class="text-secondary mb-0">Administra tu perfil y las preferencias de la demostración.</p></div>
         <form data-admin-settings-form novalidate>
           <div class="row g-4 align-items-start">
             <div class="col-12 col-xl-7">
@@ -35,20 +37,14 @@
                 <div class="card-body">
                   <div class="admin-settings-section"><div class="admin-settings-heading"><span class="admin-settings-icon"><i class="bi bi-person" aria-hidden="true"></i></span><div><h2 class="h5 fw-bold mb-1">Perfil del administrador</h2><p class="text-secondary small mb-0">Preferencias de cuenta</p></div></div>
                     <div class="row g-3 mt-2">
-                      <div class="col-12"><label class="form-label fw-semibold" for="admin-full-name">Nombre completo</label><input class="form-control" id="admin-full-name" name="name" value="Administrador SGTJ" required></div>
-                      <div class="col-12"><label class="form-label fw-semibold" for="admin-settings-email">Correo electrónico</label><input class="form-control" id="admin-settings-email" name="email" type="email" value="admin@sgtj.pe" required></div>
+                      <div class="col-12"><label class="form-label fw-semibold" for="admin-full-name">Nombre completo</label><input class="form-control" id="admin-full-name" name="name" maxlength="80" value="Administrador SGTJ" required></div>
+                      <div class="col-12"><label class="form-label fw-semibold" for="admin-settings-email">Correo electrónico</label><input class="form-control" id="admin-settings-email" name="email" maxlength="100" type="email" value="admin@example.com" required></div>
                     </div>
                   </div>
-                  <div class="admin-settings-section d-none d-lg-block"><div class="admin-settings-heading"><span class="admin-settings-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><div><h2 class="h5 fw-bold mb-1">Seguridad</h2><p class="text-secondary small mb-0">Actualiza tu contraseña</p></div></div>
-                    <div class="row g-3 mt-2">
-                      <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="admin-new-password">Contraseña nueva</label><input class="form-control" id="admin-new-password" name="password" type="password" autocomplete="new-password" placeholder="••••••••••"></div>
-                      <div class="col-12 col-md-6"><label class="form-label fw-semibold" for="admin-confirm-password">Confirmar contraseña</label><input class="form-control" id="admin-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" placeholder="••••••••••"></div>
-                    </div>
-                  </div>
-                  <div class="admin-settings-section mb-0"><h2 class="h5 fw-bold mb-3"><span class="d-none d-lg-inline">Preferencias de </span>Seguridad</h2>
+                  <div class="admin-settings-section mb-0"><h2 class="h5 fw-bold mb-3">Preferencias de la demostración</h2>
                     <div class="form-check admin-preference"><input class="form-check-input" id="pref-export" name="confirmExport" type="checkbox" checked><label class="form-check-label" for="pref-export">Confirmar antes de exportar reportes</label></div>
-                    <div class="form-check admin-preference"><input class="form-check-input" id="pref-required" name="validateRequired" type="checkbox" checked><label class="form-check-label" for="pref-required">Validar campos obligatorios</label></div>
-                    <div class="form-check admin-preference d-none d-lg-block"><input class="form-check-input" id="pref-alerts" name="activityAlerts" type="checkbox" checked><label class="form-check-label" for="pref-alerts">Mostrar alertas de actividad</label></div>
+                    <div class="form-check admin-preference"><input class="form-check-input" id="pref-required" name="validateRequired" type="checkbox" checked><label class="form-check-label" for="pref-required">Mostrar validación al salir de un campo</label></div>
+                    <div class="form-check admin-preference"><input class="form-check-input" id="pref-alerts" name="activityAlerts" type="checkbox" checked><label class="form-check-label" for="pref-alerts">Mostrar alertas de fallas en el panel</label></div>
                   </div>
                   <div class="alert d-none mt-3 mb-0" data-admin-settings-feedback role="status" aria-live="polite"></div>
                   <button class="btn btn-primary mt-4" type="submit">Guardar cambios</button>
@@ -65,12 +61,14 @@
           </div>
         </form>
         <a class="btn btn-outline-primary w-100 mt-3 d-lg-none" href="admin-usuarios.html">Ver usuarios y permisos</a>
-        <p class="prototype-note mt-4 mb-0">Prototipo visual: los cambios no se guardan en una cuenta ni en un servidor.</p>
+        <p class="prototype-note mt-3 mb-0">Preferencias guardadas en este navegador.</p>
       </section>
     </main>
     <nav class="admin-mobile-nav" aria-label="Navegación principal"><a href="admin-inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="admin-flota.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Flota</span></a><a href="admin-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Reportes</span></a><a class="active" href="admin-configuracion.html" aria-current="page"><i class="bi bi-person" aria-hidden="true"></i><span>Perfil</span></a></nav>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/administracion.js" defer></script>
 </body>
 </html>

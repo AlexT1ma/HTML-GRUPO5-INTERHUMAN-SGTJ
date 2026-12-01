@@ -3051,14 +3051,15 @@ html[data-access-colors="high-contrast"] .prototype-note {
     bottom: 0;
     left: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0.55rem 0.35rem max(0.55rem, env(safe-area-inset-bottom));
     border-top: 1px solid #e3e9ef;
     background: #fff;
     box-shadow: 0 -0.2rem 0.9rem rgb(21 59 95 / 6%);
   }
 
-  .coordinator-mobile-nav a {
+  .coordinator-mobile-nav > a,
+  .coordinator-mobile-more > .btn {
     display: grid;
     min-width: 0;
     justify-items: center;
@@ -3069,12 +3070,93 @@ html[data-access-colors="high-contrast"] .prototype-note {
     font-weight: 600;
   }
 
-  .coordinator-mobile-nav a i {
+  .coordinator-mobile-more > .btn {
+    width: 100%;
+    border: 0;
+    line-height: inherit;
+  }
+
+  .coordinator-mobile-nav > a i,
+  .coordinator-mobile-more > .btn i {
     font-size: 1.15rem;
   }
 
-  .coordinator-mobile-nav a.active {
+  .coordinator-mobile-nav > a.active,
+  .coordinator-mobile-more > .btn.active {
     color: var(--sgtj-blue);
+  }
+}
+
+.local-report-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.local-report-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.local-report-chart li {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  color: var(--sgtj-muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.local-report-chart progress {
+  direction: rtl;
+  writing-mode: vertical-lr;
+  width: 1.5rem;
+  height: 5rem;
+  accent-color: var(--sgtj-blue);
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-mobile-nav,
+  .coordinator-sidebar,
+  .coordinator-topbar,
+  .coordinator-mobile-nav,
+  .accessibility-launcher,
+  .accessibility-panel,
+  .accessibility-backdrop {
+    display: none;
+  }
+
+  .admin-page,
+  .coordinator-page {
+    background: white;
+  }
+
+  .admin-layout,
+  .coordinator-layout {
+    display: block;
+    padding: 0;
+  }
+
+  .admin-content,
+  .coordinator-content {
+    max-width: none;
+    padding: 0;
+  }
+
+  .admin-page .card,
+  .coordinator-page .card {
+    box-shadow: none;
+  }
+
+  .admin-page .list-group-item,
+  .coordinator-page .list-group-item {
+    break-inside: avoid;
   }
 }
 

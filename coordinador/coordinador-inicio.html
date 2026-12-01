@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Resumen de operaciones y disponibilidad de maquinaria de SGTJ.">
   <title>Dashboard | Coordinación SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="coordinator-page">
   <div class="coordinator-layout">
@@ -16,12 +17,12 @@
       <p class="coordinator-sidebar-label">Coordinación</p>
       <nav class="nav flex-column coordinator-sidebar-nav" aria-label="Coordinación">
         <a class="nav-link active" href="coordinador-inicio.html" aria-current="page"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Dashboard</a>
-        <a class="nav-link" href="coordinador-inicio.html#ordenes-clientes"><i class="bi bi-receipt" aria-hidden="true"></i> Órdenes de cliente</a>
+        <a class="nav-link" href="coordinador-ordenes.html"><i class="bi bi-receipt" aria-hidden="true"></i> Órdenes de cliente</a>
         <a class="nav-link" href="coordinador-unidades.html"><i class="bi bi-truck" aria-hidden="true"></i> Flota / Parqueadero</a>
         <a class="nav-link" href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i> Asignar despacho</a>
-        <a class="nav-link" href="coordinador-asignar-despacho.html#operador"><i class="bi bi-person-badge" aria-hidden="true"></i> Operadores</a>
-        <a class="nav-link" href="coordinador-asignar-despacho.html#proyecto"><i class="bi bi-building" aria-hidden="true"></i> Proyectos</a>
-        <a class="nav-link" href="coordinador-notificaciones.html#reporte"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes</a>
+        <a class="nav-link" href="coordinador-operadores.html"><i class="bi bi-person-badge" aria-hidden="true"></i> Operadores</a>
+        <a class="nav-link" href="coordinador-proyectos.html"><i class="bi bi-building" aria-hidden="true"></i> Proyectos</a>
+        <a class="nav-link" href="coordinador-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes</a>
         <a class="nav-link" href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i> Notificaciones</a>
       </nav>
       <div class="coordinator-sidebar-account"><span class="coordinator-avatar" aria-hidden="true">C</span><span><strong>Coordinador</strong><small>Operaciones</small></span><a class="coordinator-signout" href="coordinador-login.html" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a></div>
@@ -29,48 +30,42 @@
     <main class="coordinator-main">
       <header class="coordinator-topbar"><div><span class="coordinator-topbar-brand">SGTJ</span><span class="coordinator-topbar-divider">/</span><span>Coordinación de operaciones</span></div><a class="coordinator-profile-link" href="coordinador-notificaciones.html" aria-label="Notificaciones"><i class="bi bi-bell" aria-hidden="true"></i><span>Coordinador</span></a></header>
       <section class="coordinator-content container-fluid">
+        <p class="alert d-none" data-local-error role="alert"></p>
         <div class="coordinator-page-heading"><p class="eyebrow mb-2">Sistema de Gestión Logística</p><h1 class="h2 fw-bold mb-1">Dashboard</h1><p class="text-secondary mb-0">Resumen de operaciones y disponibilidad de maquinaria.</p></div>
         <div class="row g-3 mb-4">
-          <div class="col-6 col-xl-3"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon"><i class="bi bi-truck" aria-hidden="true"></i></span><span>Unidades totales</span><strong>24</strong></div></article></div>
-          <div class="col-6 col-xl-3"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span>Disponibles</span><strong>12</strong></div></article></div>
-          <div class="col-6 col-xl-3"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-blue"><i class="bi bi-calendar-check" aria-hidden="true"></i></span><span>Reservadas</span><strong>7</strong></div></article></div>
-          <div class="col-6 col-xl-3"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-amber"><i class="bi bi-tools" aria-hidden="true"></i></span><span>Mantenimiento</span><strong>5</strong></div></article></div>
+          <div class="col-6 col-md-4 col-xl"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon"><i class="bi bi-truck" aria-hidden="true"></i></span><span>Unidades totales</span><strong data-coordinator-total>—</strong></div></article></div>
+          <div class="col-6 col-md-4 col-xl"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-green"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><span>Disponibles</span><strong data-coordinator-available>—</strong></div></article></div>
+          <div class="col-6 col-md-4 col-xl"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-blue"><i class="bi bi-calendar-check" aria-hidden="true"></i></span><span>Reservadas</span><strong data-coordinator-reserved>—</strong></div></article></div>
+          <div class="col-6 col-md-4 col-xl"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-amber"><i class="bi bi-tools" aria-hidden="true"></i></span><span>Mantenimiento</span><strong data-coordinator-maintenance>—</strong></div></article></div>
+          <div class="col-12 col-md-4 col-xl"><article class="card coordinator-metric-card"><div class="card-body"><span class="coordinator-metric-icon coordinator-icon-blue"><i class="bi bi-activity" aria-hidden="true"></i></span><span>En operación</span><strong data-coordinator-working>—</strong></div></article></div>
         </div>
         <div class="row g-4">
           <div class="col-12 col-xl-7">
             <section class="card coordinator-panel h-100" aria-labelledby="coordinator-parking-title">
-              <div class="card-body"><div class="coordinator-panel-heading"><div><h2 class="h5 fw-bold mb-1" id="coordinator-parking-title">Parqueadero virtual de maquinaria</h2><p class="text-secondary small mb-0">Disponibilidad actual · datos de muestra</p></div><a class="btn btn-sm btn-outline-primary" href="coordinador-unidades.html">Ver flota</a></div>
-                <div class="row g-3">
-                  <div class="col-6 col-md-4"><a class="coordinator-parking-unit" href="coordinador-unidad-detalle.html?unidad=EX-001"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><strong>EX-001</strong><span>Excavadora</span><span class="coordinator-status coordinator-status-available">Disponible</span></a></div>
-                  <div class="col-6 col-md-4"><a class="coordinator-parking-unit" href="coordinador-unidad-detalle.html?unidad=CA-003"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><strong>CA-003</strong><span>Cargador</span><span class="coordinator-status coordinator-status-reserved">Reservada</span></a></div>
-                  <div class="col-6 col-md-4"><a class="coordinator-parking-unit" href="coordinador-unidad-detalle.html?unidad=VO-006"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><strong>VO-006</strong><span>Volquete</span><span class="coordinator-status coordinator-status-available">Disponible</span></a></div>
-                  <div class="col-6 col-md-4"><a class="coordinator-parking-unit" href="coordinador-unidad-detalle.html?unidad=MO-004"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><strong>MO-004</strong><span>Motoniveladora</span><span class="coordinator-status coordinator-status-maintenance">Mantenimiento</span></a></div>
-                  <div class="col-6 col-md-4"><a class="coordinator-parking-unit" href="coordinador-unidad-detalle.html?unidad=RO-005"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><strong>RO-005</strong><span>Rodillo</span><span class="coordinator-status coordinator-status-transit">En tránsito</span></a></div>
-                  <div class="col-6 col-md-4"><a class="coordinator-parking-unit" href="coordinador-unidad-detalle.html?unidad=EX-007"><span class="coordinator-unit-icon"><i class="bi bi-truck-front" aria-hidden="true"></i></span><strong>EX-007</strong><span>Excavadora</span><span class="coordinator-status coordinator-status-available">Disponible</span></a></div>
-                </div>
+              <div class="card-body"><div class="coordinator-panel-heading"><div><h2 class="h5 fw-bold mb-1" id="coordinator-parking-title">Parqueadero virtual de maquinaria</h2><p class="text-secondary small mb-0">Disponibilidad actual de la flota local</p></div><a class="btn btn-sm btn-outline-primary" href="coordinador-unidades.html">Ver flota</a></div>
+                <div class="row g-3" data-coordinator-parking></div>
               </div>
             </section>
           </div>
           <div class="col-12 col-xl-5">
             <section class="card coordinator-panel h-100" id="ordenes-clientes" aria-labelledby="coordinator-orders-title">
-              <div class="card-body"><div class="coordinator-panel-heading"><div><h2 class="h5 fw-bold mb-1" id="coordinator-orders-title">Órdenes corporativas</h2><p class="text-secondary small mb-0">Solicitudes recientes</p></div><i class="bi bi-receipt coordinator-panel-icon" aria-hidden="true"></i></div>
-                <ul class="coordinator-order-list">
-                  <li><span><strong>OC-2024-001</strong><small>Consorcio Vial Lima</small></span><span class="coordinator-status coordinator-status-pending">Pendiente</span></li>
-                  <li><span><strong>OC-2024-002</strong><small>Constructora del Norte</small></span><span class="coordinator-status coordinator-status-pending">Pendiente</span></li>
-                  <li><span><strong>OC-2024-003</strong><small>Consorcio Vial Lima</small></span><span class="coordinator-status coordinator-status-transit">En proceso</span></li>
-                  <li><span><strong>OC-2024-004</strong><small>Obras del Pacífico</small></span><span class="coordinator-status coordinator-status-pending">Pendiente</span></li>
-                </ul>
-                <a class="btn btn-primary w-100 mt-3" href="coordinador-asignar-despacho.html">Asignar despacho <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+              <div class="card-body"><div class="coordinator-panel-heading"><div><h2 class="h5 fw-bold mb-1" id="coordinator-orders-title">Órdenes de cliente</h2><p class="text-secondary small mb-0">Solicitudes recientes</p></div><i class="bi bi-receipt coordinator-panel-icon" aria-hidden="true"></i></div>
+                <ul class="coordinator-order-list" data-coordinator-recent-orders></ul>
+                <a class="btn btn-primary w-100 mt-3" href="coordinador-ordenes.html">Ver todas las órdenes <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
               </div>
             </section>
           </div>
         </div>
-        <p class="prototype-note mt-4 mb-0">Prototipo visual: órdenes e indicadores de ejemplo; no se consultan datos reales.</p>
+        <p class="prototype-note mt-4 mb-0">Demostración con registros de este navegador.</p>
       </section>
     </main>
-    <nav class="coordinator-mobile-nav" aria-label="Navegación principal"><a class="active" href="coordinador-inicio.html" aria-current="page"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="coordinador-unidades.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Unidades</span></a><a href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i><span>Asignar</span></a><a href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i><span>Avisos</span></a></nav>
+    <nav class="coordinator-mobile-nav" aria-label="Navegación principal"><a class="active" href="coordinador-inicio.html" aria-current="page"><i class="bi bi-house-door" aria-hidden="true"></i><span>Inicio</span></a><a href="coordinador-unidades.html"><i class="bi bi-truck" aria-hidden="true"></i><span>Unidades</span></a><a href="coordinador-asignar-despacho.html"><i class="bi bi-send" aria-hidden="true"></i><span>Asignar</span></a><a href="coordinador-notificaciones.html"><i class="bi bi-bell" aria-hidden="true"></i><span>Avisos</span></a><div class="dropup coordinator-mobile-more">
+      <button class="btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i><span>Más</span></button>
+      <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="coordinador-ordenes.html"><i class="bi bi-receipt" aria-hidden="true"></i> Órdenes de cliente</a></li><li><a class="dropdown-item" href="coordinador-operadores.html"><i class="bi bi-person-badge" aria-hidden="true"></i> Operadores</a></li><li><a class="dropdown-item" href="coordinador-proyectos.html"><i class="bi bi-building" aria-hidden="true"></i> Proyectos</a></li><li><a class="dropdown-item" href="coordinador-reportes.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Reportes</a></li><li><a class="dropdown-item" href="coordinador-login.html"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</a></li></ul></div></nav>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/coordinacion.js" defer></script>
 </body>
 </html>

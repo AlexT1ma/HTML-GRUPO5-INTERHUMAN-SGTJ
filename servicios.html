@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Consulta tus solicitudes, unidades, reportes y opciones de ayuda de SGTJ.">
   <title>Mis servicios | SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="css/styles.css" rel="stylesheet">
+  <link rel="icon" href="assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="portal-page">
   <div class="portal-layout">
@@ -22,11 +23,11 @@
         <nav class="nav flex-column" aria-label="Navegación principal">
           <a class="nav-link" href="inicio.html"><i class="bi bi-house-door" aria-hidden="true"></i> Inicio</a>
           <a class="nav-link" href="alquiler.html"><i class="bi bi-currency-dollar" aria-hidden="true"></i> Tarifas</a>
-          <a class="nav-link" href="#atencion"><i class="bi bi-person" aria-hidden="true"></i> Atención al cliente</a>
-          <a class="nav-link" href="#contacto"><i class="bi bi-envelope" aria-hidden="true"></i> Contáctanos</a>
-          <a class="nav-link" href="#soporte"><i class="bi bi-info-circle" aria-hidden="true"></i> Soporte</a>
+          <a class="nav-link" href="#atencion" data-customer-section-link><i class="bi bi-person" aria-hidden="true"></i> Atención al cliente</a>
+          <a class="nav-link" href="#contacto" data-customer-section-link><i class="bi bi-envelope" aria-hidden="true"></i> Contáctanos</a>
+          <a class="nav-link" href="#soporte" data-customer-section-link><i class="bi bi-info-circle" aria-hidden="true"></i> Soporte</a>
         </nav>
-        <a class="sidebar-signout" href="index.html"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Cerrar sesión</a>
+        <a class="sidebar-signout" data-demo-signout="customer" href="index.html"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Cerrar sesión</a>
       </div>
     </aside>
 
@@ -35,14 +36,15 @@
         <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#customerNav" aria-controls="customerNav" aria-label="Abrir menú"><i class="bi bi-list fs-5" aria-hidden="true"></i></button>
         <a class="back-link" href="inicio.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> Inicio</a>
         <span class="portal-topbar-label d-none d-sm-inline">Servicios para clientes</span>
-        <a class="profile-link" href="#perfil" aria-label="Mi perfil"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Mi perfil</span></a>
+        <a class="profile-link" href="#perfil" data-customer-section-link aria-label="Mi perfil"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Mi perfil</span></a>
       </header>
 
       <section class="portal-content container-fluid">
+        <p class="alert d-none" data-local-error role="alert"></p>
         <div class="page-heading">
           <p class="eyebrow mb-2">Portal de clientes</p>
           <h1 class="h2 fw-bold mb-1">Mis servicios</h1>
-          <p class="text-secondary mb-0">Consulta tus solicitudes, revisa unidades o comunícate con nuestro equipo.</p>
+          <p class="text-secondary mb-0">Consulta tus solicitudes, revisa unidades y registra consultas locales.</p>
         </div>
 
         <div class="customer-services-grid">
@@ -59,7 +61,7 @@
               <h2 class="h5 fw-bold" id="customer-failure-title"><i class="bi bi-tools me-2 text-primary" aria-hidden="true"></i>Reportar una falla</h2>
               <p class="text-secondary small">Describe la novedad y la unidad relacionada.</p>
               <form data-customer-failure-form novalidate>
-                <div class="mb-3"><label class="form-label fw-semibold" for="customer-failure-unit">Unidad</label><select class="form-select" id="customer-failure-unit" name="unit" required><option value="">Selecciona una unidad</option><option>Excavadora CAT 320 · MBC-770</option><option>Volquete VOLVO 15 m³ · ABC-123</option><option>Otro equipo</option></select><div class="invalid-feedback">Selecciona una unidad.</div></div>
+                <div class="mb-3"><label class="form-label fw-semibold" for="customer-failure-unit">Unidad</label><select class="form-select" id="customer-failure-unit" name="unit" required><option value="">Selecciona una unidad</option></select><div class="invalid-feedback">Selecciona una unidad.</div></div>
                 <div class="mb-3"><label class="form-label fw-semibold" for="customer-failure-description">Descripción de la falla</label><textarea class="form-control" id="customer-failure-description" name="description" rows="3" maxlength="600" required></textarea><div class="invalid-feedback">Describe brevemente la falla.</div></div>
                 <button class="btn btn-primary" type="submit">Guardar reporte</button>
                 <div class="alert d-none mt-3 mb-0" data-customer-failure-feedback role="status" aria-live="polite"></div>
@@ -73,11 +75,7 @@
               <h2 class="h5 fw-bold" id="customer-units-title"><i class="bi bi-truck me-2 text-primary" aria-hidden="true"></i>Consultar unidades</h2>
               <label class="visually-hidden" for="customer-unit-search">Buscar unidad o placa</label>
               <input class="form-control mb-3" id="customer-unit-search" type="search" placeholder="Buscar por equipo o placa" data-customer-unit-search>
-              <div class="customer-unit-list">
-                <article class="customer-record-item" data-customer-unit><span><strong>Excavadora CAT 320</strong><small>Placa MBC-770 · Excavadora</small></span><span class="customer-status">Disponible</span></article>
-                <article class="customer-record-item" data-customer-unit><span><strong>Volquete VOLVO 15 m³</strong><small>Placa ABC-123 · Volquete</small></span><span class="customer-status customer-status-maintenance">Mantenimiento</span></article>
-                <article class="customer-record-item" data-customer-unit><span><strong>Cargador frontal CAT 950</strong><small>Placa CA-003 · Cargador</small></span><span class="customer-status">Disponible</span></article>
-              </div>
+              <div class="customer-record-list" data-customer-unit-list></div>
               <p class="alert alert-light border mt-3 mb-0 d-none" data-customer-unit-empty role="status">No se encontraron unidades.</p>
               <p class="prototype-note mt-3 mb-0">Disponibilidad de muestra; confirma el estado real con SGTJ.</p>
             </div>
@@ -86,12 +84,10 @@
           <section class="customer-service-card card" id="atencion" aria-labelledby="customer-care-title">
             <div class="card-body">
               <h2 class="h5 fw-bold" id="customer-care-title"><i class="bi bi-headset me-2 text-primary" aria-hidden="true"></i>Atención al cliente</h2>
-              <p class="text-secondary">Nuestro equipo puede orientarte sobre alquileres, disponibilidad y uso del portal.</p>
+              <p class="text-secondary">Registra una consulta sobre alquileres, disponibilidad o uso del portal.</p>
               <div class="d-grid gap-2">
-                <a class="btn btn-outline-primary" href="#contacto"><i class="bi bi-envelope me-2" aria-hidden="true"></i>Enviar una consulta</a>
-                <a class="btn btn-outline-secondary" href="tel:+51014445555"><i class="bi bi-telephone me-2" aria-hidden="true"></i>Llamar al (01) 444-5555</a>
+                <a class="btn btn-outline-primary" href="#contacto"><i class="bi bi-envelope me-2" aria-hidden="true"></i>Registrar una consulta</a>
               </div>
-              <p class="prototype-note mt-3 mb-0">Canales de contacto de demostración; verifica los datos oficiales antes de publicar.</p>
             </div>
           </section>
 
@@ -112,8 +108,8 @@
             <div class="card-body">
               <h2 class="h5 fw-bold" id="customer-support-title"><i class="bi bi-info-circle me-2 text-primary" aria-hidden="true"></i>Soporte y preguntas frecuentes</h2>
               <details class="py-2 border-bottom"><summary class="fw-semibold">¿Cómo solicito un alquiler?</summary><p class="text-secondary mt-2 mb-0">Abre Tarifas, elige una unidad disponible, completa la fecha y sigue los pasos de confirmación.</p></details>
-              <details class="py-2 border-bottom"><summary class="fw-semibold">¿La solicitud queda confirmada?</summary><p class="text-secondary mt-2 mb-0">No. Este prototipo guarda una referencia en el navegador; SGTJ debe confirmar disponibilidad y tarifa.</p></details>
-              <details class="py-2"><summary class="fw-semibold">¿Dónde reviso mis reportes?</summary><p class="text-secondary mt-2 mb-0">Los reportes de demostración aparecen en esta sesión del navegador y no se envían a la empresa.</p></details>
+              <details class="py-2 border-bottom"><summary class="fw-semibold">¿Dónde veo la confirmación?</summary><p class="text-secondary mt-2 mb-0">En Mis registros aparece el estado de la orden. Cuando Coordinación confirme el despacho, verás la unidad asignada y las fechas.</p></details>
+              <details class="py-2"><summary class="fw-semibold">¿Dónde reviso mis reportes?</summary><p class="text-secondary mt-2 mb-0">Los reportes de demostración quedan guardados en la sección Reportar una falla de este navegador.</p></details>
             </div>
           </section>
 
@@ -133,7 +129,8 @@
       </section>
     </main>
   </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/datos.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
 </html>

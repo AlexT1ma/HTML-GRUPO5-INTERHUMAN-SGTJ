@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Acceso al portal de operadores de maquinaria de SGTJ.">
   <title>Iniciar sesión | Operadores SGTJ</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="../css/styles.css" rel="stylesheet">
+  <link rel="icon" href="../assets/logo-sgtj.png" type="image/png">
 </head>
 <body class="operator-auth-page">
   <main class="operator-auth-shell">
@@ -27,11 +28,12 @@
           <span class="operator-auth-icon" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
           <p class="eyebrow mb-2">Acceso de operador</p>
           <h2 class="h2 fw-bold mb-2">Iniciar sesión</h2>
-          <p class="text-secondary mb-4">Ingresa tus credenciales para continuar.</p>
+          <p class="text-secondary mb-4">Elige un usuario de demostración para consultar sus asignaciones.</p>
           <form data-operator-login novalidate>
             <div class="mb-3">
               <label for="operator-user" class="form-label fw-semibold">Usuario</label>
-              <div class="input-group input-group-lg"><span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span><input class="form-control" id="operator-user" name="user" autocomplete="username" value="Carlos" required></div>
+              <div class="input-group input-group-lg"><span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span><input class="form-control" id="operator-user" name="user" list="demo-operators" autocomplete="username" value="Carlos" required>
+                <datalist id="demo-operators"></datalist></div>
               <div class="invalid-feedback">Ingresa tu usuario.</div>
             </div>
             <div class="mb-3">
@@ -42,14 +44,15 @@
             <div class="form-check mb-4"><input class="form-check-input" id="operator-show-password" type="checkbox" data-operator-show-password><label class="form-check-label text-secondary" for="operator-show-password">Mostrar contraseña</label></div>
             <div class="alert alert-danger d-none" data-operator-login-error role="alert"></div>
             <button class="btn btn-primary btn-lg w-100" type="submit">Ingresar al sistema <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
-            <p class="prototype-note mt-3 mb-0"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Solo personal autorizado. Prototipo: el acceso no realiza autenticación.</p>
+            <p class="prototype-note mt-3 mb-0"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Usa datos ficticios para entrar al perfil de demostración.</p>
           </form>
           <p class="text-center mt-4 mb-0"><a class="link-emphasis fw-semibold" href="../index.html">Volver a SGTJ</a></p>
         </div>
       </div>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="../js/datos.js" defer></script>
   <script src="../js/app.js" defer></script>
 </body>
 </html>
